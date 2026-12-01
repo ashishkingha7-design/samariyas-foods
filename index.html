@@ -12,11 +12,10 @@
       --card: #ffffff;
       --text: #1f2937;
       --muted: #6b7280;
-      --border: #fce7f3;
       --green: #16a34a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
 
     header {
       background: #fff;
@@ -33,7 +32,7 @@
       gap: 10px;
     }
     .brand { font-size: 22px; font-weight: 800; color: var(--primary); }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
       border: none;
@@ -45,15 +44,15 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
     }
-    .btn-call { background: #ecfdf5; color: #047857; text-decoration: none; }
-    .btn-chat { background: #eef2ff; color: #3730a3; text-decoration: none; }
+    .btn-call { background: #ecfdf5; color: #047857; }
+    .btn-chat { background: #eef2ff; color: #3730a3; }
     .btn-admin { background: #111827; color: #fff; display: none; }
     .btn-notif {
       background: #fff1f2;
       color: var(--primary);
       border: 1px solid #fecdd3;
-      position: relative;
       display: none;
     }
     .notif-count {
@@ -89,12 +88,12 @@
       border-radius: 10px;
       text-align: center;
       cursor: pointer;
-      min-width: 68px;
+      min-width: 72px;
     }
     .rating-val { font-size: 15px; font-weight: 800; line-height: 1.1; }
-    .rating-sub { font-size: 10px; opacity: 0.92; }
+    .rating-sub { font-size: 10px; opacity: 0.95; }
 
-    .container { max-width: 820px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 860px; margin: 0 auto; padding: 14px; }
     .search-box {
       width: 100%;
       padding: 11px 14px;
@@ -104,6 +103,7 @@
       background: #fff;
       margin-bottom: 12px;
     }
+
     .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .chip {
       padding: 7px 14px;
@@ -117,7 +117,51 @@
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .section-title { font-size: 18px; font-weight: 800; margin: 14px 0 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+
+    /* गोल कैटेगरी सर्कल */
+    .cat-strip {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      min-width: 74px;
+    }
+    .cat-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #e5e7eb;
+      background: #fff;
+    }
+    .cat-item.active .cat-circle {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.2);
+    }
+    .cat-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: #374151;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -125,10 +169,27 @@
       border: 1px solid #f3f4f6;
       box-shadow: 0 2px 10px rgba(0,0,0,0.04);
     }
-    .card img { width: 100%; height: 155px; object-fit: cover; display: block; }
+    .card img { width: 100%; height: 160px; object-fit: cover; display: block; }
     .card-body { padding: 12px; }
-    .item-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-    .item-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.4; }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .item-name { font-size: 16px; font-weight: 700; }
+    .diet-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .diet-veg { background: #dcfce7; color: #15803d; }
+    .diet-nonveg { background: #fee2e2; color: #b91c1c; }
+
+    .item-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; line-height: 1.45; }
     .portion-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .add-btn {
       flex: 1;
@@ -205,7 +266,7 @@
       <div class="brand">Samariya's Food's</div>
       <div class="header-actions">
         <a class="btn btn-call" href="tel:+919999999999">📞 Call</a>
-        <a class="btn btn-chat" href="https://wa.me/919999999999" target="_blank">💬 Chat</a>
+        <a class="btn btn-chat" href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer">💬 Chat</a>
         <button id="notifBtn" class="btn btn-notif" onclick="openOrdersModal()">
           🔔 Orders <span id="notifCount" class="notif-count">0</span>
         </button>
@@ -225,21 +286,24 @@
 
       <div class="rating-box" onclick="openRatingModal()" title="Tap to rate">
         <div id="avgRatingText" class="rating-val">0.0 ★</div>
-        <div id="ratingCountText" class="rating-sub">0 ratings</div>
+        <div id="ratingCountText" class="rating-sub">Rate us</div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <input id="searchInput" class="search-box" type="text" placeholder="Search Veg Roll, Chowmein Roll, Kurkure Roll, Momos..." oninput="renderMenu()" />
+    <input id="searchInput" class="search-box" type="text" placeholder="Search Veg Roll, Chowmein Roll, Kurkure Roll, Momos, Chaap..." oninput="renderMenu()" />
 
     <div class="filters">
-      <button class="chip active" data-type="ALL" onclick="setTypeFilter('ALL', this)">All</button>
+      <button class="chip active" data-type="ALL" onclick="setTypeFilter('ALL', this)">All Dishes</button>
       <button class="chip" data-type="VEG" onclick="setTypeFilter('VEG', this)">🟢 Pure Veg</button>
       <button class="chip" data-type="NONVEG" onclick="setTypeFilter('NONVEG', this)">🔴 Non-Veg</button>
     </div>
 
-    <h2 class="section-title">Fresh Menu</h2>
+    <h2 class="section-title">Inspiration for your first order</h2>
+    <div id="categoryStrip" class="cat-strip"></div>
+
+    <h2 class="section-title">Complete Menu</h2>
     <div id="menuGrid" class="grid"></div>
   </main>
 
@@ -305,13 +369,46 @@
   <script>
     const ADMIN_PIN = "1234";
 
-    // हर आइटम के नाम के अनुसार अलग और मैचिंग फ़ोटो
+    const CATEGORIES = [
+      {
+        key: "ALL",
+        label: "All",
+        img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        key: "ROLL",
+        label: "Rolls",
+        img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        key: "CHOWMEIN",
+        label: "Chowmein",
+        img: "https://images.unsplash.com/photo-1552611080-8a1c6f4b4d2a?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        key: "MOMOS",
+        label: "Momos",
+        img: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        key: "CHAAP",
+        label: "Chaap",
+        img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=400&q=80"
+      },
+      {
+        key: "RICE",
+        label: "Rice",
+        img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=400&q=80"
+      }
+    ];
+
     const MENU_ITEMS = [
       {
         id: 1,
         name: "Veg Roll",
+        category: "ROLL",
         type: "VEG",
-        desc: "ताज़ी सब्ज़ियों और थोड़ी सी चाउमीन के साथ मसालेदार वेज रोल।",
+        desc: "ताज़ी सब्ज़ियों और थोड़ी सी चाउमीन के साथ लिपटा मसालेदार वेज रोल।",
         half: 50,
         full: 80,
         img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=800&q=80"
@@ -319,8 +416,9 @@
       {
         id: 2,
         name: "Chowmein Roll",
+        category: "ROLL",
         type: "VEG",
-        desc: "अंदर भरपूर चटपटी चाउमीन से भरा स्वादिष्ट चाउमीन रोल।",
+        desc: "अंदर पूरी चटपटी चाउमीन से भरा स्वादिष्ट रोल।",
         half: 60,
         full: 90,
         img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=800&q=80"
@@ -328,33 +426,67 @@
       {
         id: 3,
         name: "Kurkure Roll",
+        category: "ROLL",
         type: "VEG",
         desc: "अंदर चाउमीन और बाहर क्रिस्पी लेयर कोटिंग वाला कुरकुरे रोल।",
         half: 70,
         full: 110,
-        img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"
+        img: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=800&q=80"
       },
       {
         id: 4,
         name: "Veg Chowmein",
+        category: "CHOWMEIN",
         type: "VEG",
-        desc: "क्रंच सब्ज़ियों और सॉस के साथ गरमागरम वेज चाउमीन।",
+        desc: "ताज़ी सब्ज़ियों और मसालों के साथ गरमागरम वेज चाउमीन।",
         half: 70,
         full: 120,
         img: "https://images.unsplash.com/photo-1552611080-8a1c6f4b4d2a?auto=format&fit=crop&w=800&q=80"
       },
       {
         id: 5,
+        name: "Egg Chowmein",
+        category: "CHOWMEIN",
+        type: "NONVEG",
+        desc: "अंडे और नूडल्स के साथ चटपटी एग चाउमीन।",
+        half: 80,
+        full: 130,
+        img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 6,
+        name: "Chicken Chowmein",
+        category: "CHOWMEIN",
+        type: "NONVEG",
+        desc: "चिकन के पीसेस और नूडल्स के साथ मसालेदार चाउमीन।",
+        half: 90,
+        full: 150,
+        img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 7,
         name: "Steamed & Fried Momos",
+        category: "MOMOS",
         type: "VEG",
-        desc: "तीखी लाल चटनी के साथ गरमागरम मोमोज़।",
+        desc: "तीखी लाल चटनी के साथ गरमागरम स्टीम्ड और फ्राइड मोमोज़।",
         half: 60,
         full: 100,
         img: "https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=800&q=80"
       },
       {
-        id: 6,
+        id: 8,
+        name: "Kurkure Momos",
+        category: "MOMOS",
+        type: "VEG",
+        desc: "बाहर से क्रिस्पी और अंदर से जूसी कुरकुरे मोमोज़।",
+        half: 80,
+        full: 140,
+        img: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 9,
         name: "Malai & Tandoori Chaap",
+        category: "CHAAP",
         type: "VEG",
         desc: "मलाईदार और मसालेदार रोस्टेड सोया चाप।",
         half: 100,
@@ -362,34 +494,48 @@
         img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=800&q=80"
       },
       {
-        id: 7,
-        name: "Egg Chowmein",
+        id: 10,
+        name: "Egg Rice",
+        category: "RICE",
         type: "NONVEG",
-        desc: "अंडे और नूडल्स के साथ चटपटी एग चाउमीन।",
+        desc: "अंडे और मसालों के साथ बना स्वादिष्ट फ्राइड राइस।",
         half: 80,
         full: 130,
-        img: "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=800&q=80"
+        img: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80"
       }
     ];
 
     let currentType = "ALL";
+    let currentCategory = "ALL";
     let cart = [];
     let selectedStars = 0;
 
     function checkSecretAdminUrl() {
       const fullUrl = window.location.href;
       const params = new URLSearchParams(window.location.search);
-      const hasQuerySecret = params.has("admin");
-      const hasSlashSecret = /\/\/admin/i.test(fullUrl) || /[?&]admin=/i.test(fullUrl);
+      const hasSecret = params.has("admin") || /\/\/admin/i.test(fullUrl) || /[?&]admin=/i.test(fullUrl);
 
-      if (hasQuerySecret || hasSlashSecret) {
-        document.getElementById("adminBtn").style.display = "inline-flex";
-        document.getElementById("notifBtn").style.display = "inline-flex";
-      } else {
-        document.getElementById("adminBtn").style.display = "none";
-        document.getElementById("notifBtn").style.display = "none";
-      }
+      document.getElementById("adminBtn").style.display = hasSecret ? "inline-flex" : "none";
+      document.getElementById("notifBtn").style.display = hasSecret ? "inline-flex" : "none";
       updateOrderNotificationBadge();
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById("categoryStrip");
+      strip.innerHTML = CATEGORIES.map(cat => `
+        <div class="cat-item ${currentCategory === cat.key ? "active" : ""}" onclick="selectCategory('${cat.key}')">
+          <div class="cat-circle">
+            <img src="${cat.img}" alt="${cat.label}" loading="lazy" />
+          </div>
+          <div class="cat-label">${cat.label}</div>
+        </div>
+      `).join("");
+    }
+
+    function selectCategory(catKey) {
+      currentCategory = catKey;
+      renderCategories();
+      renderMenu();
     }
 
     function setTypeFilter(type, el) {
@@ -402,17 +548,24 @@
     function renderMenu() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const grid = document.getElementById("menuGrid");
+
       const filtered = MENU_ITEMS.filter(item => {
         const typeMatch = currentType === "ALL" || item.type === currentType;
-        const nameMatch = item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-        return typeMatch && nameMatch;
+        const catMatch = currentCategory === "ALL" || item.category === currentCategory;
+        const searchMatch = item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+        return typeMatch && catMatch && searchMatch;
       });
 
       grid.innerHTML = filtered.map(item => `
         <div class="card">
           <img src="${item.img}" alt="${item.name}" loading="lazy" />
           <div class="card-body">
-            <div class="item-name">${item.name}</div>
+            <div class="item-head">
+              <div class="item-name">${item.name}</div>
+              <span class="diet-badge ${item.type === "VEG" ? "diet-veg" : "diet-nonveg"}">
+                ${item.type === "VEG" ? "🟢 Pure Veg" : "🔴 Non-Veg"}
+              </span>
+            </div>
             <div class="item-desc">${item.desc}</div>
             <div class="portion-row">
               <button class="add-btn" onclick="addToCart('${item.name} (Half)', ${item.half})">+ Half ₹${item.half}</button>
@@ -529,7 +682,6 @@
       document.getElementById("ordersModal").classList.add("open");
     }
 
-    // लाइव यूज़र रेटिंग लॉजिक
     function renderRatingDisplay() {
       const ratings = JSON.parse(localStorage.getItem("samariya_live_ratings") || "[]");
       const avgEl = document.getElementById("avgRatingText");
@@ -577,6 +729,7 @@
     }
 
     checkSecretAdminUrl();
+    renderCategories();
     renderMenu();
     renderRatingDisplay();
   </script>
