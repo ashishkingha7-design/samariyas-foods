@@ -30,7 +30,7 @@
       overflow-x: hidden;
     }
 
-    /* Zomato-Style Dark Splash Screen for Samariya's Foods */
+    /* Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
@@ -44,7 +44,7 @@
       text-align: center;
       overflow: hidden;
       animation: splashHide 0.65s ease forwards;
-      animation-delay: 2.3s;
+      animation-delay: 2.1s;
     }
 
     .splash-bg-img {
@@ -55,7 +55,7 @@
       object-fit: cover;
       opacity: 0.28;
       transform: scale(1.15);
-      animation: splashZoom 2.4s ease-out forwards;
+      animation: splashZoom 2.2s ease-out forwards;
     }
 
     .splash-overlay {
@@ -71,10 +71,10 @@
     }
 
     .splash-logo {
-      font-size: 2.8rem;
+      font-size: 2.2rem;
       font-weight: 900;
       font-style: italic;
-      letter-spacing: -1px;
+      letter-spacing: -0.5px;
       color: #ffffff;
       opacity: 0;
       transform: translateY(20px) scale(0.95);
@@ -84,13 +84,13 @@
 
     .splash-tagline {
       margin-top: 8px;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 600;
       color: #f3f3f3;
       opacity: 0;
       transform: translateY(14px);
       animation: logoIn 0.7s ease forwards;
-      animation-delay: 0.55s;
+      animation-delay: 0.5s;
     }
 
     .splash-badge {
@@ -98,13 +98,13 @@
       display: inline-block;
       background: var(--red);
       color: #fff;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 800;
       padding: 5px 12px;
       border-radius: 999px;
       opacity: 0;
       animation: logoIn 0.6s ease forwards;
-      animation-delay: 0.85s;
+      animation-delay: 0.8s;
     }
 
     @keyframes splashZoom {
@@ -151,28 +151,38 @@
     }
 
     .brand-name {
-      font-size: 1.4rem;
+      font-size: 1.15rem;
       font-weight: 900;
       font-style: italic;
       color: var(--red);
-      letter-spacing: -0.6px;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
+    }
+
+    .loc-link {
+      text-decoration: none;
     }
 
     .loc-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       background: #f6f6f6;
       border: 1px solid #e6e6e6;
-      padding: 6px 10px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text);
-      max-width: 220px;
+      max-width: 185px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      transition: background 0.2s;
+    }
+
+    .loc-pill:hover {
+      background: #ececec;
     }
 
     .search-row {
@@ -272,7 +282,7 @@
       max-width: 1040px;
       margin: 10px auto 6px;
       padding: 0 14px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 900;
       color: var(--text);
     }
@@ -283,60 +293,70 @@
       padding: 6px 14px 20px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
 
     .dish-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      transition: transform 0.2s;
     }
 
     .dish-img-box {
       position: relative;
       width: 100%;
-      height: 170px;
-      background: #ececec;
+      height: 200px;
+      background: #f0f0f0;
+      overflow: hidden;
     }
 
     .dish-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
+      transition: transform 0.3s;
+    }
+
+    .dish-card:hover .dish-img {
+      transform: scale(1.03);
     }
 
     .dish-cat-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(20, 20, 20, 0.78);
+      top: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.8);
       color: #fff;
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      backdrop-filter: blur(4px);
     }
 
     .dish-body {
-      padding: 12px 14px 8px;
+      padding: 14px 16px 10px;
     }
 
     .dish-head {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
     }
 
     .dish-name {
-      font-size: 1rem;
+      font-size: 1.05rem;
       font-weight: 800;
+      line-height: 1.3;
     }
 
     .veg-mark {
@@ -348,6 +368,7 @@
       justify-content: center;
       align-items: center;
       flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .veg-mark::after {
@@ -367,6 +388,7 @@
       justify-content: center;
       align-items: center;
       flex-shrink: 0;
+      margin-top: 2px;
     }
 
     .nonveg-mark::after {
@@ -379,20 +401,21 @@
     }
 
     .portion-toggle {
-      margin-top: 10px;
+      margin-top: 12px;
       display: flex;
       gap: 8px;
     }
 
     .portion-btn {
       flex: 1;
-      padding: 6px 8px;
-      border-radius: 8px;
+      padding: 8px;
+      border-radius: 10px;
       border: 1px solid #e0e0e0;
       background: #fafafa;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s;
     }
 
     .portion-btn.active {
@@ -402,14 +425,14 @@
     }
 
     .dish-foot {
-      padding: 8px 14px 14px;
+      padding: 10px 16px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .dish-price {
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 900;
     }
 
@@ -417,11 +440,12 @@
       background: #fff0f1;
       color: var(--red);
       border: 1px solid var(--red);
-      padding: 7px 18px;
-      border-radius: 9px;
-      font-size: 0.85rem;
+      padding: 8px 22px;
+      border-radius: 10px;
+      font-size: 0.88rem;
       font-weight: 900;
       cursor: pointer;
+      transition: all 0.2s;
     }
 
     .add-btn:hover {
@@ -432,21 +456,21 @@
     /* Sticky Cart Bar */
     .cart-sticky {
       position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      max-width: 1016px;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      max-width: 1008px;
       margin: 0 auto;
       background: var(--red);
       color: #ffffff;
-      padding: 13px 18px;
-      border-radius: 14px;
+      padding: 14px 20px;
+      border-radius: 16px;
       display: none;
       justify-content: space-between;
       align-items: center;
       z-index: 45;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(226, 55, 68, 0.35);
+      box-shadow: 0 10px 25px rgba(226, 55, 68, 0.4);
     }
 
     .cart-sticky.show {
@@ -462,7 +486,7 @@
       justify-content: center;
       align-items: center;
       z-index: 70;
-      padding: 14px;
+      padding: 16px;
     }
 
     .modal-bg.open {
@@ -471,26 +495,26 @@
 
     .modal-card {
       background: #ffffff;
-      border-radius: 18px;
+      border-radius: 20px;
       width: 100%;
-      max-width: 470px;
+      max-width: 480px;
       max-height: 88vh;
       overflow-y: auto;
-      padding: 18px;
+      padding: 20px;
     }
 
     .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .btn-close {
       background: #f2f2f2;
       border: none;
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: 10px;
+      padding: 6px 12px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -499,41 +523,41 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
+      padding: 10px 0;
       border-bottom: 1px solid #f0f0f0;
       gap: 8px;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
     .qty-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
     .qty-btn {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border: 1px solid #d6d6d6;
       background: #fff;
-      border-radius: 6px;
-      font-weight: 800;
+      border-radius: 8px;
+      font-weight: 900;
       cursor: pointer;
     }
 
     .mode-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 6px;
+      gap: 10px;
+      margin-top: 8px;
     }
 
     .mode-btn {
-      padding: 9px 10px;
-      border-radius: 10px;
+      padding: 10px;
+      border-radius: 12px;
       border: 1px solid #dcdcdc;
       background: #fafafa;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
@@ -545,40 +569,124 @@
       color: var(--red-dark);
     }
 
+    .min-order-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--red-dark);
+    }
+
     .field {
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .field label {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
     .field input,
     .field textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 10px 14px;
       border: 1px solid #d5d5d5;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
     }
 
     .submit-btn {
-      margin-top: 14px;
+      margin-top: 16px;
       width: 100%;
       background: var(--red);
       color: #fff;
       border: none;
-      padding: 12px;
-      border-radius: 11px;
-      font-size: 0.94rem;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Custom Thank You Popup */
+    .custom-popup-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 95;
+      padding: 20px;
+    }
+
+    .custom-popup-bg.open {
+      display: flex;
+    }
+
+    .custom-popup-card {
+      background: #ffffff;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 340px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .popup-brand-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--red);
+      margin-bottom: 10px;
+    }
+
+    .popup-thankyou {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 1-Second Heart Pop Animation */
+    .heart-anim {
+      display: inline-block;
+      font-size: 1.35rem;
+      animation: heartPop 1s ease-out forwards;
+    }
+
+    @keyframes heartPop {
+      0% { transform: scale(0.2); opacity: 0; }
+      45% { transform: scale(1.4); opacity: 1; }
+      75% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(1); opacity: 0; }
+    }
+
+    .popup-subtext {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .popup-ok-btn {
+      width: 100%;
+      background: var(--red);
+      color: #ffffff;
+      border: none;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
     }
 
-    /* Separate Admin Dashboard (?admin=8127) */
+    /* Admin Dashboard (?admin=8127) */
     #adminDashboard {
       display: none;
       max-width: 1040px;
@@ -617,7 +725,7 @@
     .stats-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
     }
 
@@ -625,11 +733,11 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
     }
 
     .stat-num {
-      font-size: 1.3rem;
+      font-size: 1.4rem;
       font-weight: 900;
       margin-top: 4px;
     }
@@ -638,15 +746,15 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     }
 
     .badge-status {
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 800;
       background: #fff3cd;
       color: #856404;
@@ -664,9 +772,9 @@
 
     .action-btn {
       border: none;
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -689,7 +797,7 @@
 </head>
 <body>
 
-  <!-- Zomato-Style Animated Splash Intro -->
+  <!-- Animated Splash Intro -->
   <div id="splashScreen">
     <img
       class="splash-bg-img"
@@ -710,7 +818,9 @@
       <div class="header-inner">
         <div class="top-bar">
           <div class="brand-name">Samariya's Foods</div>
-          <div class="loc-pill" title="Mangolpuri, Delhi">📍 Mangolpuri, Delhi</div>
+          <a class="loc-link" href="https://maps.app.goo.gl/nxqpVuuW1gMYiosCA?g_st=ac" target="_blank" rel="noopener noreferrer">
+            <div class="loc-pill" title="Mangolpuri, Delhi">📍 Mangolpuri, Delhi</div>
+          </a>
         </div>
         <div class="search-row">
           <input
@@ -738,7 +848,7 @@
     <div class="cart-sticky" id="cartSticky" onclick="openCheckout()">
       <div>
         <strong id="cartInfo">0 items • ₹0</strong>
-        <div style="font-size:0.75rem; opacity:0.95;">Free Home Delivery / Takeaway / Custom Note</div>
+        <div style="font-size:0.75rem; opacity:0.95;">Free Delivery (Min ₹200) • Takeaway (Min ₹100)</div>
       </div>
       <div style="font-weight:900;">VIEW CART →</div>
     </div>
@@ -748,7 +858,7 @@
   <div id="adminDashboard">
     <div class="admin-bar">
       <div>
-        <h2 style="font-size:1.25rem; font-weight:900;">Samariya's Foods — Admin Panel</h2>
+        <h2 style="font-size:1.15rem; font-weight:900;">Samariya's Foods — Admin Panel</h2>
         <div style="font-size:0.78rem; opacity:0.82;">Order Notifications, Accept &amp; Cancel Control</div>
       </div>
       <div style="display:flex; gap:8px;">
@@ -784,7 +894,7 @@
   <div class="modal-bg" id="checkoutModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h3>Your Order — Samariya's Foods</h3>
+        <h3 style="font-size:1.05rem;">Your Order — Samariya's Foods</h3>
         <button class="btn-close" onclick="closeCheckout()">✕</button>
       </div>
 
@@ -801,14 +911,15 @@
               🛍️ Takeaway
             </button>
           </div>
+          <div class="min-order-note" id="minOrderHint">• Free Home Delivery के लिए मिनिमम ऑर्डर ₹200 ज़रूरी है।</div>
         </div>
 
         <div class="field">
-          <label for="fourthCustomOption">4th Option — अपनी तरफ़ से कुछ लिखें / ऐड करवाएँ (Optional)</label>
+          <label for="cookingRequestInput">Cooking Requests / अपनी तरफ़ से कुछ ऐड करवाएँ (Optional)</label>
           <textarea
-            id="fourthCustomOption"
+            id="cookingRequestInput"
             rows="2"
-            placeholder="अपनी तरफ़ से कुछ भी लिखें या ऐड करवाना हो तो यहाँ लिखें (जैसे कम तीखा, एक्स्ट्रा चटनी, टाइमिंग आदि)"
+            placeholder="जैसे: कम तीखा रखना, एक्स्ट्रा चटनी देना, प्याज़ कम डालना आदि..."
           ></textarea>
         </div>
 
@@ -834,6 +945,19 @@
     </div>
   </div>
 
+  <!-- CUSTOM POPUP MODAL -->
+  <div class="custom-popup-bg" id="customPopupModal">
+    <div class="custom-popup-card">
+      <div class="popup-brand-title" id="popupBrandTitle">Samariya's Foods</div>
+      <div class="popup-thankyou" id="popupMainMsg">
+        <span>Thank You!</span>
+        <span class="heart-anim" id="popupHeart">❤️</span>
+      </div>
+      <div class="popup-subtext" id="popupSubMsg">आपका ऑर्डर सफलतापूर्वक दर्ज हो गया है।</div>
+      <button type="button" class="popup-ok-btn" onclick="closeCustomPopup()">OK</button>
+    </div>
+  </div>
+
   <script>
     const FALLBACK_IMG = "https://i.ibb.co/99pCbBHL/images-8.jpg";
 
@@ -843,8 +967,8 @@
       { id: 2, name: "Paneer Chowmein", category: "CHOWMEIN", type: "VEG", half: 90, full: 180, img: "https://i.ibb.co/xqLW4jJJ/zicry6j-Wqt-P9u-BTvl3-Mes-Yf-NV1yd8s-TADHr-VM4-OB.webp" },
       { id: 3, name: "Singapuri Chowmein", category: "CHOWMEIN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/wZTkZwRr/Veg-Chowmein-1200x1818.jpg" },
       { id: 4, name: "Egg Chowmein", category: "CHOWMEIN", type: "NONVEG", half: 70, full: 120, img: "https://i.ibb.co/mCcTzm6H/images.jpg" },
-      { id: 5, name: "Chicken Chowmein (Mix)", category: "CHOWMEIN", type: "NONVEG", half: 120, full: 180, img: "https://i.ibb.co/7ttXhrLv/images-1.jpg" },
-      { id: 6, name: "Hakka Noodles", category: "CHOWMEIN", type: "VEG", half: 60, full: 90, img: "https://i.ibb.co/7ttXhrLv/images-1.jpg" },
+      { id: 5, name: "Chicken Chowmein (Mix)", category: "CHOWMEIN", type: "NONVEG", half: 120, full: 180, img: "https://i.ibb.co/dwSy2JfQ/images-32.jpg" },
+      { id: 6, name: "Hakka Noodles", category: "CHOWMEIN", type: "VEG", half: 60, full: 90, img: "https://i.ibb.co/xKTHmDWK/3b28f356ce8c6dae7b8d0264a504bf51.jpg" },
 
       // 2. FRIED RICE
       { id: 7, name: "Veg Rice", category: "FRIED RICE", type: "VEG", half: 60, full: 90, img: "https://i.ibb.co/chLgdJYq/images-3.jpg" },
@@ -860,11 +984,11 @@
       { id: 15, name: "Chilli Veg Momos", category: "CHILLI", type: "VEG", half: 70, full: 120, img: "https://i.ibb.co/n8Vg02kG/z2-MQz-Uvq.webp" },
       { id: 16, name: "Chilli Soya Momos", category: "CHILLI", type: "VEG", half: 70, full: 120, img: "https://i.ibb.co/7JbRLV8z/chilli-garlic-momos-feature-image.jpg" },
       { id: 17, name: "Chilli Paneer Momos", category: "CHILLI", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/Z69n4CVz/file-00000000962c81fd964842f2d54ed30b.png" },
-      { id: 18, name: "Chilli Chicken Momos", category: "CHILLI", type: "NONVEG", half: 80, full: 150, img: "https://i.ibb.co/Z69n4CVz/file-00000000962c81fd964842f2d54ed30b.png" },
+      { id: 18, name: "Chilli Chicken Momos", category: "CHILLI", type: "NONVEG", half: 80, full: 150, img: "https://i.ibb.co/dwSy2JfQ/images-32.jpg" },
 
       // 4. MANCHURIAN
       { id: 19, name: "Veg Manchurian", category: "MANCHURIAN", type: "VEG", half: 60, full: 100, img: "https://i.ibb.co/LhXb8FqK/4x3-veg-manchurian-recipe.jpg" },
-      { id: 20, name: "Paneer Manchurian", category: "MANCHURIAN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/nNL7CpQ1/images-9.jpg" },
+      { id: 20, name: "Paneer Manchurian", category: "MANCHURIAN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/vvhW61Gq/file-0000000095d482129273afb8da1ccd87.png" },
       { id: 21, name: "Chicken Manchurian", category: "MANCHURIAN", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/xS7qf7Ff/file-0000000007c88212ba6b16879cf25b44.png" },
       { id: 22, name: "Chilli Paneer", category: "MANCHURIAN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/FfG31wK/images-10.jpg" },
       { id: 23, name: "Chilli Chicken", category: "MANCHURIAN", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/xt7pyRJ1/Sweet-chilli-chicken-main-featured-image-scaled.jpg" },
@@ -873,36 +997,36 @@
       { id: 24, name: "Veg Momos", category: "MOMOS", type: "VEG", half: 40, full: 70, img: "https://i.ibb.co/9k7WcKdm/images-11.jpg" },
       { id: 25, name: "Soya Momos", category: "MOMOS", type: "VEG", half: 40, full: 70, img: "https://i.ibb.co/LdMZW0Cc/images-12.jpg" },
       { id: 26, name: "Paneer Momos", category: "MOMOS", type: "VEG", half: 70, full: 130, img: "https://i.ibb.co/GfGr6jXm/images-13.jpg" },
-      { id: 27, name: "Chicken Momos", category: "MOMOS", type: "NONVEG", half: 70, full: 130, img: "https://i.ibb.co/0pq7w09v/images-14.jpg" },
+      { id: 27, name: "Chicken Momos", category: "MOMOS", type: "NONVEG", half: 70, full: 130, img: "https://i.ibb.co/3Y4qvrjy/file-0000000018fc81fa941fc5a7372e9dbb.png" },
 
       // 6. FRIED MOMOS
       { id: 28, name: "Veg Momos Fried", category: "FRIED MOMOS", type: "VEG", half: 50, full: 80, img: "https://i.ibb.co/QxZsT6v/images-15.jpg" },
       { id: 29, name: "Soya Momos Fried", category: "FRIED MOMOS", type: "VEG", half: 50, full: 80, img: "https://i.ibb.co/sv57x7JB/images-16.jpg" },
       { id: 30, name: "Paneer Momos Fried", category: "FRIED MOMOS", type: "VEG", half: 70, full: 130, img: "https://i.ibb.co/nst2sTj2/images-18.jpg" },
-      { id: 31, name: "Chicken Momos Fried", category: "FRIED MOMOS", type: "NONVEG", half: 70, full: 130, img: "https://i.ibb.co/6JySmN50/images-17.jpg" },
+      { id: 31, name: "Chicken Momos Fried", category: "FRIED MOMOS", type: "NONVEG", half: 70, full: 130, img: "https://i.ibb.co/XxkC0svd/file-00000000368c821190b64350eb214591.png" },
 
       // 7. KURKURE MOMOS
       { id: 32, name: "Veg Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/SwrYbY68/images-19.jpg" },
-      { id: 33, name: "Soya Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/dsh7Xnz1/images-20.jpg" },
+      { id: 33, name: "Soya Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/rRm7v6r1/SKU-0107-0-1740333087829.jpg" },
       { id: 34, name: "Paneer Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/vxPMqP4p/Paneer-Kurkure-Momos-scaled.jpg" },
       { id: 35, name: "Chicken Kurkure Momos", category: "KURKURE MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/G4RjdVG9/IMG-35cf009d-5f10-436d-961a-830a4b1879bc.jpg" },
 
       // 8. MALAI MOMOS
       { id: 36, name: "Veg Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/KxqCkwvD/sddefault.jpg" },
-      { id: 37, name: "Soya Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/FbMb8y10/images-22.jpg" },
+      { id: 37, name: "Soya Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/pY2w8tc/8793c9a94deea87e83f2479bc32f61df.webp" },
       { id: 38, name: "Paneer Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/svsQBfNT/images-23.jpg" },
-      { id: 39, name: "Chicken Malai Momos", category: "MALAI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/Nn3PxYPq/images-24.jpg" },
+      { id: 39, name: "Chicken Malai Momos", category: "MALAI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/r2rM9RyC/2026-09-22-6ab251e15aa30.webp" },
 
       // 9. AACHARI MOMOS
       { id: 40, name: "Veg Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/hxqvHW2v/file-000000008b708212b04ff7853d2a9d9e.png" },
-      { id: 41, name: "Soya Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/vxTYGDV5/Paneer-Achari-Momos-Recipe-5.png" },
+      { id: 41, name: "Soya Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/Z6xHmDyR/Paneer-Achari-Momos-Recipe-5.png" },
       { id: 42, name: "Paneer Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/B2WSPBwj/file-00000000f15881fdb10d49b3a74b4aa6.png" },
       { id: 43, name: "Chicken Aachari Momos", category: "AACHARI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/7JB8By9z/file-000000008db881fdb6aa6e36e01c2993.png" },
 
       // 10. TANDOORI MOMOS
       { id: 44, name: "Veg Tandoori Momos", category: "TANDOORI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/f6dJjwx/images-25.jpg" },
       { id: 45, name: "Tandoori Soya Momos", category: "TANDOORI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/RRbSVfW/images-26.jpg" },
-      { id: 46, name: "Tandoori Paneer Momos", category: "TANDOORI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/3y90knKc/images-27.jpg" },
+      { id: 46, name: "Tandoori Paneer Momos", category: "TANDOORI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/ZRr1KfLt/images-33.jpg" },
       { id: 47, name: "Tandoori Chicken Momos", category: "TANDOORI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/LDTTCbLw/images-28.jpg" },
 
       // 11. CHAAP
@@ -933,6 +1057,7 @@
     let portionMap = {};
     let cart = [];
     let selectedOrderMode = "Free Home Delivery";
+    let lastKnownOrderCount = -1;
 
     MENU_DATA.forEach((d) => {
       portionMap[d.id] = "full";
@@ -955,6 +1080,9 @@
         custView.style.display = "none";
         admView.style.display = "block";
         renderAdminPanel();
+        setInterval(() => {
+          if (isAdminRoute()) renderAdminPanel();
+        }, 2000);
       } else {
         custView.style.display = "block";
         admView.style.display = "none";
@@ -963,6 +1091,12 @@
         updateCartSticky();
       }
     }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "samariya_foods_orders" && isAdminRoute()) {
+        renderAdminPanel();
+      }
+    });
 
     function goCustomerView() {
       window.location.href = window.location.pathname;
@@ -1117,6 +1251,13 @@
       selectedOrderMode = mode;
       document.getElementById("modeDelivery").classList.toggle("active", mode === "Free Home Delivery");
       document.getElementById("modeTakeaway").classList.toggle("active", mode === "Takeaway");
+
+      const hint = document.getElementById("minOrderHint");
+      if (mode === "Free Home Delivery") {
+        hint.textContent = "• Free Home Delivery के लिए मिनिमम ऑर्डर ₹200 ज़रूरी है।";
+      } else {
+        hint.textContent = "• Takeaway के लिए मिनिमम ऑर्डर ₹100 ज़रूरी है।";
+      }
     }
 
     function renderCartSheet() {
@@ -1153,6 +1294,25 @@
       form.style.display = "block";
     }
 
+    function showCustomPopup(mainText, subText, showHeart) {
+      const modal = document.getElementById("customPopupModal");
+      const mainEl = document.getElementById("popupMainMsg");
+      const subEl = document.getElementById("popupSubMsg");
+
+      if (showHeart) {
+        mainEl.innerHTML = `<span>${mainText}</span> <span class="heart-anim">❤️</span>`;
+      } else {
+        mainEl.innerHTML = `<span>${mainText}</span>`;
+      }
+
+      subEl.textContent = subText;
+      modal.classList.add("open");
+    }
+
+    function closeCustomPopup() {
+      document.getElementById("customPopupModal").classList.remove("open");
+    }
+
     function getSavedOrders() {
       return JSON.parse(localStorage.getItem("samariya_foods_orders") || "[]");
     }
@@ -1165,14 +1325,36 @@
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
       const address = document.getElementById("customerAddress").value.trim();
-      const customNote = document.getElementById("fourthCustomOption").value.trim();
+      const customNote = document.getElementById("cookingRequestInput").value.trim();
+      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
 
-      if (!name || !phone || !address) {
-        alert("कृपया नाम, फ़ोन नंबर और पता भरें।");
+      if (selectedOrderMode === "Free Home Delivery" && total < 200) {
+        showCustomPopup(
+          "कम ऑर्डर राशि",
+          `Free Home Delivery के लिए कम से कम ₹200 का ऑर्डर ज़रूरी है। अभी आपका कुल बिल ₹${total} है।`,
+          false
+        );
         return;
       }
 
-      const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+      if (selectedOrderMode === "Takeaway" && total < 100) {
+        showCustomPopup(
+          "कम ऑर्डर राशि",
+          `Takeaway के लिए कम से कम ₹100 का ऑर्डर ज़रूरी है। अभी आपका कुल बिल ₹${total} है।`,
+          false
+        );
+        return;
+      }
+
+      if (!name || !phone || !address) {
+        showCustomPopup(
+          "जानकारी अधूरी है",
+          "कृपया अपना नाम, फ़ोन नंबर और पूरा पता भरें।",
+          false
+        );
+        return;
+      }
+
       const newOrder = {
         id: "SF-" + Date.now().toString().slice(-6),
         time: new Date().toLocaleString("en-IN"),
@@ -1180,7 +1362,7 @@
         phone,
         address,
         orderMode: selectedOrderMode,
-        customNote: customNote || "कोई अतिरिक्त नोट नहीं",
+        customNote: customNote || "कोई अतिरिक्त अनुरोध नहीं",
         items: cart,
         total,
         status: "Pending"
@@ -1191,10 +1373,15 @@
       saveOrdersList(orders);
 
       cart = [];
-      document.getElementById("fourthCustomOption").value = "";
+      document.getElementById("cookingRequestInput").value = "";
       updateCartSticky();
       closeCheckout();
-      alert(`ऑर्डर दर्ज हो गया है (${newOrder.orderMode})! Samariya's Foods से जल्द संपर्क किया जाएगा।`);
+
+      showCustomPopup(
+        "Thank You!",
+        `आपका ऑर्डर (${newOrder.orderMode}) मिल गया है।`,
+        true
+      );
     }
 
     function enableBrowserNotifications() {
@@ -1226,6 +1413,15 @@
     function renderAdminPanel() {
       const orders = getSavedOrders();
       const container = document.getElementById("adminOrdersContainer");
+
+      if (lastKnownOrderCount !== -1 && orders.length > lastKnownOrderCount) {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("Samariya's Foods", {
+            body: `नया ऑर्डर आया है! कुल ऑर्डर: ${orders.length}`
+          });
+        }
+      }
+      lastKnownOrderCount = orders.length;
 
       const pending = orders.filter((o) => o.status === "Pending").length;
       const acceptedRevenue = orders
@@ -1263,7 +1459,7 @@
                 <div><strong>पता:</strong> ${o.address}</div>
                 <div><strong>ऑर्डर टाइप:</strong> ${o.orderMode || "Free Home Delivery"}</div>
                 <div style="margin-top:4px; padding:7px 9px; background:#fff8e6; border-radius:8px; font-size:0.83rem;">
-                  <strong>4th Option / Custom Note:</strong> ${o.customNote || "—"}
+                  <strong>Cooking Request:</strong> ${o.customNote || "—"}
                 </div>
                 <div style="margin-top:6px; padding:8px; background:#f6f6f6; border-radius:8px; font-size:0.84rem;">
                   ${o.items.map((i) => `• ${i.name} (${i.portion.toUpperCase()}) × ${i.qty} = ₹${i.price * i.qty}`).join("<br>")}
