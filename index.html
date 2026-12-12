@@ -150,7 +150,7 @@
 
     .header-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
     }
@@ -160,6 +160,14 @@
       font-weight: 900;
       font-style: italic;
       color: var(--red);
+      padding-top: 2px;
+    }
+
+    .loc-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
     }
 
     .loc-pill {
@@ -175,6 +183,20 @@
       color: var(--dark);
       text-decoration: none;
       box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+
+    .my-orders-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: var(--red);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .search-box {
@@ -636,6 +658,24 @@
       margin-top: 8px;
     }
 
+    /* Customer Order History Card inside Modal */
+    .my-order-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .my-order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
     /* 1-Second Animated Thank You Popup */
     #thankYouModal {
       position: fixed;
@@ -821,9 +861,14 @@
     <header>
       <div class="header-top">
         <div class="brand-title">Samariya's Foods</div>
-        <a class="loc-pill" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kamal+Band+Mangolpuri+Delhi">
-          📍 Mangolpuri, Delhi
-        </a>
+        <div class="loc-stack">
+          <a class="loc-pill" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kamal+Band+Mangolpuri+Delhi">
+            📍 Mangolpuri, Delhi
+          </a>
+          <button type="button" class="my-orders-mini" id="openMyOrdersBtn">
+            📦 My Orders (<span id="myOrdersCount">0</span>)
+          </button>
+        </div>
       </div>
 
       <div class="search-box">
@@ -846,6 +891,17 @@
     <div id="cartBar" class="cart-bar">
       <div class="left" id="cartBarLeft">0 Items • ₹0</div>
       <div class="right">View Order →</div>
+    </div>
+  </div>
+
+  <!-- Customer My Orders Status Modal -->
+  <div id="myOrdersModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>My Orders — Status</h2>
+        <button type="button" class="close-btn" id="closeMyOrdersModal">&times;</button>
+      </div>
+      <div id="myOrdersList"></div>
     </div>
   </div>
 
@@ -1024,6 +1080,20 @@
     const params = new URLSearchParams(window.location.search);
     const isAdmin = params.get("admin") === "8127" || window.location.hash === "#admin";
 
+    function getOrders() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function saveOrders(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateMyOrdersBadge();
+    }
+
+    function updateMyOrdersBadge() {
+      const badge = document.getElementById("myOrdersCount");
+      if (badge) badge.textContent = getOrders().length;
+    }
+
     if (isAdmin) {
       document.getElementById("splashScreen").style.display = "none";
       document.getElementById("customerView").style.display = "none";
@@ -1032,6 +1102,7 @@
     } else {
       renderCategories();
       renderMenu();
+      updateMyOrdersBadge();
     }
 
     function renderCategories() {
@@ -1147,6 +1218,46 @@
       }
     }
 
+    /* Customer My Orders Modal */
+    document.getElementById("openMyOrdersBtn").addEventListener("click", () => {
+      renderMyOrders();
+      document.getElementById("myOrdersModal").style.display = "flex";
+    });
+
+    document.getElementById("closeMyOrdersModal").addEventListener("click", () => {
+      document.getElementById("myOrdersModal").style.display = "none";
+    });
+
+    function renderMyOrders() {
+      const orders = getOrders();
+      const wrap = document.getElementById("myOrdersList");
+      if (orders.length === 0) {
+        wrap.innerHTML = `<p style="color:#666;font-size:0.9rem;">अभी आपका कोई ऑर्डर नहीं है।</p>`;
+        return;
+      }
+
+      wrap.innerHTML = orders.map(o => {
+        const statusText =
+          o.status === "Accepted"
+            ? "Accepted (ऑर्डर स्वीकार हो गया है)"
+            : o.status === "Cancelled"
+            ? "Cancelled (ऑर्डर रद्द हो गया है)"
+            : "Pending (प्रतीक्षा में)";
+        return `
+          <div class="my-order-box">
+            <div class="my-order-top">
+              <span>${o.id} • ₹${o.total}</span>
+              <span class="status-pill status-${o.status}">${statusText}</span>
+            </div>
+            <div style="font-size:0.78rem;color:#666;margin-top:2px;">${o.time} • ${o.orderType}</div>
+            <div style="font-size:0.8rem;margin-top:6px;">
+              ${o.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("<br>")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     document.getElementById("cartBar").addEventListener("click", () => {
       renderCartModal();
       document.getElementById("orderModal").style.display = "flex";
@@ -1207,7 +1318,7 @@
     }
 
     function saveOrderLocal(orderData) {
-      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const list = getOrders();
       const order = {
         id: "SF-" + Math.floor(100000 + Math.random() * 900000),
         time: new Date().toLocaleString("en-IN"),
@@ -1216,7 +1327,7 @@
         ...orderData
       };
       list.unshift(order);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      saveOrders(list);
       return order;
     }
 
@@ -1256,7 +1367,7 @@
 
     /* Admin Functions */
     function renderAdmin() {
-      const orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const orders = getOrders();
       const pending = orders.filter(o => o.status === "Pending").length;
       const revenue = orders.filter(o => o.status === "Accepted").reduce((s, o) => s + o.total, 0);
 
@@ -1292,16 +1403,16 @@
     }
 
     window.setOrderStatus = function(id, status) {
-      const orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const orders = getOrders();
       const found = orders.find(o => o.id === id);
       if (found) found.status = status;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      saveOrders(orders);
       renderAdmin();
     };
 
     window.deleteOrder = function(id) {
-      const orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]").filter(o => o.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      const orders = getOrders().filter(o => o.id !== id);
+      saveOrders(orders);
       renderAdmin();
     };
 
