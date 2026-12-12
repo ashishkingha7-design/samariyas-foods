@@ -3,709 +3,576 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samariya's Foods — Mangolpuri, Delhi</title>
+  <title>Samariya's Foods — Ordering & Live Tracker</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #e11d48;
-      --primary-dark: #be123c;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --border: #e2e8f0;
-      --whatsapp: #16a34a;
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-2: #20242e;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #ff6b2b;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --border: #2b303c;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 90px;
+      line-height: 1.45;
+    }
 
     header {
-      background: #fff;
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 40;
+      background: rgba(15, 17, 21, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
-    .brand h1 { font-size: 19px; color: var(--primary); font-weight: 800; }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .call-chip {
-      background: #fff1f2;
-      color: var(--primary);
-      border: 1px solid #fecdd3;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
+
+    .brand h1 {
+      font-size: 1.15rem;
+      color: var(--text);
     }
 
-    .container { max-width: 760px; margin: 14px auto; padding: 0 14px; }
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
-    .cat-bar {
+    .header-actions {
       display: flex;
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
+      flex-wrap: wrap;
     }
-    .cat-bar::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      white-space: nowrap;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .cat-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .menu-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .menu-thumb {
-      width: 76px;
-      height: 76px;
-      border-radius: 10px;
-      object-fit: cover;
-      background: #f1f5f9;
-      flex-shrink: 0;
-    }
-    .menu-info { flex: 1; }
-    .menu-info h3 { font-size: 15px; margin-bottom: 4px; }
-    .menu-info p { font-size: 12px; color: var(--muted); }
-    .veg-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-bottom: 4px;
-    }
-    .badge-veg { background: #dcfce7; color: #166534; }
-    .badge-nonveg { background: #fee2e2; color: #991b1b; }
 
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 7px 11px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
       font-weight: 600;
-      font-size: 12px;
       cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-wa { background: var(--whatsapp); color: #fff; width: 100%; margin-top: 8px; padding: 11px; font-size: 14px; }
 
-    .box {
+    .btn-secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-green {
+      background: #16a34a;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      margin: 14px 0 10px;
+      color: var(--text);
+    }
+
+    .order-mode-bar {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      margin-top: 16px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
     }
-    .box h2 { font-size: 16px; margin-bottom: 12px; }
 
-    .order-types {
+    .mode-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .food-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .food-card img {
+      width: 100%;
+      height: 135px;
+      object-fit: cover;
+      background: var(--card-2);
+    }
+
+    .food-body {
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-bottom: 14px;
-    }
-    .type-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    .type-option input { accent-color: var(--primary); }
-
-    .input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 10px;
-      font-size: 14px;
-      background: #fff;
     }
 
-    .footer-contact {
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 18px;
-      line-height: 1.8;
-    }
-    .footer-contact a { color: var(--text); font-weight: 600; text-decoration: none; }
-
-    /* Movable Floating Cart / Status Card (Customer Only) */
-    #floating-status-card {
-      position: fixed;
-      right: 16px;
-      bottom: 20px;
-      z-index: 60;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-      cursor: grab;
-      user-select: none;
-      touch-action: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
+    .food-name {
+      font-size: 0.95rem;
       font-weight: 600;
     }
-    #floating-status-card:active { cursor: grabbing; }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: #facc15;
-    }
-    .dot.accepted { background: #22c55e; }
-    .dot.cancelled { background: #ef4444; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      display: none;
+    .food-footer {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      z-index: 80;
-      padding: 16px;
+      justify-content: space-between;
+      gap: 8px;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
+
+    .price {
+      font-weight: 700;
+      color: #ffa375;
+      font-size: 0.95rem;
+    }
+
+    .qty-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .cart-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 45;
+      background: var(--card);
+      border: 1px solid var(--accent);
       border-radius: 16px;
-      max-width: 440px;
-      width: 100%;
-      padding: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
+
+    .floating-tracker {
+      position: fixed;
+      top: 78px;
+      right: 14px;
+      width: 290px;
+      max-width: calc(100vw - 28px);
+      z-index: 60;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .tracker-header {
+      background: var(--card-2);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      user-select: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tracker-header:active {
+      cursor: grabbing;
+    }
+
+    .tracker-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .tracker-body {
+      padding: 12px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .status-badge {
       display: inline-block;
-      padding: 5px 12px;
+      padding: 3px 9px;
       border-radius: 999px;
+      font-size: 0.76rem;
       font-weight: 700;
-      font-size: 13px;
-      margin: 8px 0 12px;
+      background: #332914;
+      color: #facc15;
     }
-    .badge-pending { background: #fef9c3; color: #854d0e; }
-    .badge-accepted { background: #dcfce7; color: #166534; }
-    .badge-cancelled { background: #fee2e2; color: #991b1b; }
 
-    .tracker-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 13px;
-      line-height: 1.65;
+    .status-badge.accepted {
+      background: #123320;
+      color: #4ade80;
+    }
+
+    .status-badge.cancelled {
+      background: #38181c;
+      color: #f87171;
     }
 
     .map-frame {
       width: 100%;
-      height: 150px;
-      border: 1px solid var(--border);
+      height: 135px;
+      border: 0;
       border-radius: 10px;
+      background: var(--card-2);
+    }
+
+    #adminPanel {
+      display: none;
+      margin-top: 20px;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .admin-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 10px;
     }
 
-    .hidden { display: none !important; }
+    input, select {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
 <body>
-
   <header>
     <div class="brand">
       <h1>Samariya's Foods</h1>
-      <p id="panel-subtitle">Mangolpuri, Delhi</p>
+      <p>Fresh Kitchen • Live Order Tracking</p>
     </div>
-    <a class="call-chip" href="tel:7678303028">Call: 7678303028</a>
+    <div class="header-actions">
+      <a class="btn btn-secondary" href="tel:7678303028">Call: 7678303028</a>
+      <a class="btn btn-green" target="_blank" rel="noopener" href="https://wa.me/918527483373">WhatsApp</a>
+    </div>
   </header>
 
-  <!-- ==================== CUSTOMER PANEL ==================== -->
-  <main id="customer-panel" class="container">
-    <div id="category-bar" class="cat-bar"></div>
-    <div id="menu-list"></div>
-
-    <section class="box">
-      <h2>कार्ट और ऑर्डर विकल्प</h2>
-      <div id="cart-summary" style="font-size:14px; color:var(--muted); margin-bottom:12px;">
-        अभी कोई आइटम नहीं जुड़ा है।
+  <main class="container">
+    <div class="order-mode-bar">
+      <div>
+        <strong>Order Mode:</strong>
+        <span id="selectedModeText" style="color: var(--muted); margin-left: 6px;">Delivery</span>
       </div>
-
-      <input id="customer-name" class="input" type="text" placeholder="आपका नाम" />
-      <input id="customer-phone" class="input" type="tel" placeholder="मोबाइल नंबर / पूरा पता" />
-
-      <div class="order-types">
-        <label class="type-option">
-          <input type="radio" name="orderType" value="Takeaway" checked />
-          <span><strong>Takeaway</strong> — स्टॉल से खुद पिकअप करें</span>
-        </label>
-        <label class="type-option">
-          <input type="radio" name="orderType" value="Delivery" />
-          <span><strong>Delivery</strong> — आपके पते पर डिलीवरी</span>
-        </label>
-        <label class="type-option">
-          <input type="radio" name="orderType" value="WhatsApp" />
-          <span><strong>WhatsApp</strong> — सीधे WhatsApp पर ऑर्डर भेजें</span>
-        </label>
+      <div class="mode-pills">
+        <button type="button" class="pill active" data-mode="Delivery">Delivery</button>
+        <button type="button" class="pill" data-mode="Takeaway">Takeaway</button>
+        <button type="button" class="pill" data-mode="WhatsApp">WhatsApp Order</button>
       </div>
-
-      <button class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="placeOrder()">ऑर्डर प्लेस करें</button>
-      <button class="btn btn-wa" onclick="orderViaWhatsApp()">WhatsApp पर ऑर्डर भेजें (8527483373)</button>
-    </section>
-
-    <div class="footer-contact">
-      <div>Call: <a href="tel:7678303028">7678303028</a> • WhatsApp: <a href="https://wa.me/918527483373" target="_blank">8527483373</a></div>
-      <div>Mangolpuri, Delhi</div>
     </div>
+
+    <h2 class="section-title">Menu (52 Items)</h2>
+    <div id="menuGrid" class="menu-grid"></div>
+
+    <section id="adminPanel">
+      <h2>Admin Control Panel</h2>
+      <p style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">
+        Customer view se hidden — sirf <code>?admin=8127</code> ya <code>#admin</code> se khulta hai.
+      </p>
+      <div class="admin-row">
+        <select id="adminStatusSelect">
+          <option value="Pending">Pending</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <input id="adminEtaInput" type="text" value="25 mins" placeholder="ETA (e.g. 20 mins)" />
+        <input id="adminLocInput" type="text" value="Mangolpuri, Delhi" placeholder="Map Location" />
+        <button type="button" class="btn" id="saveAdminBtn">Update Live Status</button>
+      </div>
+    </section>
   </main>
 
-  <!-- Movable Floating Cart & Live Status Card (Customer Only) -->
-  <div id="floating-status-card" title="खींचकर मूव करें या टैप करके लाइव स्टेटस देखें">
-    <span id="floating-dot" class="dot"></span>
-    <span id="floating-label">🛒 Order: Pending</span>
-  </div>
-
-  <!-- Customer Live Status & Map Modal -->
-  <div id="status-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>ऑर्डर स्थिति और लाइव ट्रैकिंग</h3>
-        <button class="btn btn-outline" onclick="toggleStatusModal(false)">बंद करें</button>
-      </div>
-
+  <div id="floatingTracker" class="floating-tracker">
+    <div id="trackerDragHandle" class="tracker-header">
+      <span class="tracker-title">Live Order Status (Drag)</span>
+      <button type="button" id="toggleTrackerBtn" class="qty-btn">–</button>
+    </div>
+    <div id="trackerBody" class="tracker-body">
       <div>
-        <p style="font-size:13px; color:var(--muted); margin-top:8px;">ऑर्डर स्थिति:</p>
-        <span id="modal-decision-badge" class="status-badge badge-pending">Pending</span>
+        Status: <span id="liveStatusBadge" class="status-badge">Pending</span>
       </div>
-
-      <div class="tracker-box" id="modal-live-tracker"></div>
-      <iframe id="live-map-iframe" class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div>ETA: <strong id="liveEtaText">25 mins</strong></div>
+      <div>Location: <span id="liveLocText">Mangolpuri, Delhi</span></div>
+      <iframe
+        id="liveMapFrame"
+        class="map-frame"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=Mangolpuri,Delhi&output=embed">
+      </iframe>
     </div>
   </div>
 
-  <!-- ==================== ADMIN PANEL (सिर्फ़ ?admin=8127 या #admin से खुलता है) ==================== -->
-  <section id="admin-panel" class="container hidden">
-    <div class="box">
-      <h2>Admin कंट्रोल पैनल</h2>
-      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
-        यहाँ से ऑर्डर Accept/Cancel करें और लाइव लोकेशन व समय अपडेट करें।
-      </p>
-
-      <label style="font-size:13px; font-weight:600;">ऑर्डर एक्सेप्ट / कैंसिल:</label>
-      <div style="display:flex; gap:10px; margin:8px 0 16px;">
-        <button class="btn btn-success" style="flex:1; padding:10px;" onclick="setOrderDecision('Accepted')">Order Accepted</button>
-        <button class="btn btn-danger" style="flex:1; padding:10px;" onclick="setOrderDecision('Cancelled')">Order Cancelled</button>
-      </div>
-
-      <label style="font-size:13px; font-weight:600;">खाना रेडी होने में समय (मिनट):</label>
-      <input id="admin-prep-mins" class="input" type="number" min="1" max="120" />
-
-      <label style="font-size:13px; font-weight:600;">डिलीवरी पार्टनर स्टेटस:</label>
-      <select id="admin-rider-status">
-        <option value="खाना तैयार किया जा रहा है">खाना तैयार किया जा रहा है</option>
-        <option value="डिलीवरी पार्टनर निकल चुका है">डिलीवरी पार्टनर निकल चुका है</option>
-        <option value="डिलीवरी पार्टनर रास्ते में है">डिलीवरी पार्टनर रास्ते में है</option>
-        <option value="आपके एरिया के पास पहुँच चुका है">आपके एरिया के पास पहुँच चुका है</option>
-        <option value="डिलीवरी पूरी हो गई">डिलीवरी पूरी हो गई</option>
-      </select>
-
-      <label style="font-size:13px; font-weight:600;">डिलीवरी पार्टनर अभी कहाँ पहुँचा है:</label>
-      <input id="admin-rider-location" class="input" type="text" placeholder="जैसे: Mangolpuri Block C, Delhi" />
-
-      <label style="font-size:13px; font-weight:600;">पहुँचने में समय (ETA मिनट):</label>
-      <input id="admin-eta-mins" class="input" type="number" min="1" max="120" />
-
-      <button class="btn btn-primary" style="width:100%; padding:10px; font-size:14px;" onclick="saveAdminTracking()">लाइव अपडेट सेव करें</button>
-      <p id="admin-saved-msg" style="font-size:13px; color:var(--success); margin-top:8px;"></p>
+  <div class="cart-bar">
+    <div>
+      <div id="cartSummary" style="font-weight: 700;">0 Items • ₹0</div>
+      <div style="font-size: 0.78rem; color: var(--muted);">Direct / WhatsApp: 8527483373</div>
     </div>
-  </section>
+    <button type="button" class="btn btn-green" id="checkoutBtn">Place Order</button>
+  </div>
 
   <script>
-    const SHOP_CALL_NUMBER = "7678303028";
-    const SHOP_WHATSAPP_NUMBER = "918527483373";
+    const WHATSAPP_NUMBER = "918527483373";
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=70";
 
-    const MENU_ITEMS = [
-      // 1. CHOWMEIN
-      { id: 1, name: "Veg Chowmein", category: "CHOWMEIN", type: "VEG", half: 50, full: 80, img: "https://i.ibb.co/S7QyDRnr/vegetable-chow-mein-square.jpg" },
-      { id: 2, name: "Paneer Chowmein", category: "CHOWMEIN", type: "VEG", half: 90, full: 180, img: "https://i.ibb.co/xqLW4jJJ/zicry6j-Wqt-P9u-BTvl3-Mes-Yf-NV1yd8s-TADHr-VM4-OB.webp" },
-      { id: 3, name: "Singapuri Chowmein", category: "CHOWMEIN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/wZTkZwRr/Veg-Chowmein-1200x1818.jpg" },
-      { id: 4, name: "Egg Chowmein", category: "CHOWMEIN", type: "NONVEG", half: 70, full: 120, img: "https://i.ibb.co/mCcTzm6H/images.jpg" },
-      { id: 5, name: "Chicken Chowmein (Mix)", category: "CHOWMEIN", type: "NONVEG", half: 120, full: 180, img: "https://i.ibb.co/dwSy2JfQ/images-32.jpg" },
-      { id: 6, name: "Hakka Noodles", category: "CHOWMEIN", type: "VEG", half: 60, full: 90, img: "https://i.ibb.co/xKTHmDWK/3b28f356ce8c6dae7b8d0264a504bf51.jpg" },
-
-      // 2. FRIED RICE
-      { id: 7, name: "Veg Rice", category: "FRIED RICE", type: "VEG", half: 60, full: 90, img: "https://i.ibb.co/chLgdJYq/images-3.jpg" },
-      { id: 8, name: "Paneer Rice", category: "FRIED RICE", type: "VEG", half: 90, full: 160, img: "https://i.ibb.co/chMfPK8Y/images-4.jpg" },
-      { id: 9, name: "Singapuri Rice", category: "FRIED RICE", type: "VEG", half: 100, full: 170, img: "https://i.ibb.co/Kx40qSjH/images-5.jpg" },
-      { id: 10, name: "Egg Rice", category: "FRIED RICE", type: "NONVEG", half: 80, full: 120, img: "https://i.ibb.co/xqpTSFZV/egg-rice-pulao-lunchbox-recipe-ideas-500x375.jpg" },
-      { id: 11, name: "Chicken Rice", category: "FRIED RICE", type: "NONVEG", half: 100, full: 160, img: "https://i.ibb.co/rGM6vGPN/images-6.jpg" },
-      { id: 12, name: "Egg + Chicken Rice Mix", category: "FRIED RICE", type: "NONVEG", half: 80, full: 120, img: "https://i.ibb.co/Dfy5JcmC/file-00000000e89081f684084ef972b9f70c.png" },
-      { id: 13, name: "Hakka Rice", category: "FRIED RICE", type: "VEG", half: 70, full: 100, img: "https://i.ibb.co/0RpLzYYD/images-7.jpg" },
-
-      // 3. CHILLI
-      { id: 14, name: "Chilli Potato", category: "CHILLI", type: "VEG", half: 70, full: 100, img: "https://i.ibb.co/99pCbBHL/images-8.jpg" },
-      { id: 15, name: "Chilli Veg Momos", category: "CHILLI", type: "VEG", half: 70, full: 120, img: "https://i.ibb.co/n8Vg02kG/z2-MQz-Uvq.webp" },
-      { id: 16, name: "Chilli Soya Momos", category: "CHILLI", type: "VEG", half: 70, full: 120, img: "https://i.ibb.co/7JbRLV8z/chilli-garlic-momos-feature-image.jpg" },
-      { id: 17, name: "Chilli Paneer Momos", category: "CHILLI", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/Z69n4CVz/file-00000000962c81fd964842f2d54ed30b.png" },
-      { id: 18, name: "Chilli Chicken Momos", category: "CHILLI", type: "NONVEG", half: 80, full: 150, img: "https://i.ibb.co/dwSy2JfQ/images-32.jpg" },
-
-      // 4. MANCHURIAN
-      { id: 19, name: "Veg Manchurian", category: "MANCHURIAN", type: "VEG", half: 60, full: 100, img: "https://i.ibb.co/LhXb8FqK/4x3-veg-manchurian-recipe.jpg" },
-      { id: 20, name: "Paneer Manchurian", category: "MANCHURIAN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/vvhW61Gq/file-0000000095d482129273afb8da1ccd87.png" },
-      { id: 21, name: "Chicken Manchurian", category: "MANCHURIAN", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/xS7qf7Ff/file-0000000007c88212ba6b16879cf25b44.png" },
-      { id: 22, name: "Chilli Paneer", category: "MANCHURIAN", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/FfG31wK/images-10.jpg" },
-      { id: 23, name: "Chilli Chicken", category: "MANCHURIAN", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/xt7pyRJ1/Sweet-chilli-chicken-main-featured-image-scaled.jpg" },
-
-      // 5. MOMOS
-      { id: 24, name: "Veg Momos", category: "MOMOS", type: "VEG", half: 40, full: 70, img: "https://i.ibb.co/9k7WcKdm/images-11.jpg" },
-      { id: 25, name: "Soya Momos", category: "MOMOS", type: "VEG", half: 40, full: 70, img: "https://i.ibb.co/LdMZW0Cc/images-12.jpg" },
-      { id: 26, name: "Paneer Momos", category: "MOMOS", type: "VEG", half: 70, full: 130, img: "https://i.ibb.co/GfGr6jXm/images-13.jpg" },
-      { id: 27, name: "Chicken Momos", category: "MOMOS", type: "NONVEG", half: 70, full: 130, img: "https://i.ibb.co/3Y4qvrjy/file-0000000018fc81fa941fc5a7372e9dbb.png" },
-
-      // 6. FRIED MOMOS
-      { id: 28, name: "Veg Momos Fried", category: "FRIED MOMOS", type: "VEG", half: 50, full: 80, img: "https://i.ibb.co/QxZsT6v/images-15.jpg" },
-      { id: 29, name: "Soya Momos Fried", category: "FRIED MOMOS", type: "VEG", half: 50, full: 80, img: "https://i.ibb.co/sv57x7JB/images-16.jpg" },
-      { id: 30, name: "Paneer Momos Fried", category: "FRIED MOMOS", type: "VEG", half: 70, full: 130, img: "https://i.ibb.co/nst2sTj2/images-18.jpg" },
-      { id: 31, name: "Chicken Momos Fried", category: "FRIED MOMOS", type: "NONVEG", half: 70, full: 130, img: "https://i.ibb.co/XxkC0svd/file-00000000368c821190b64350eb214591.png" },
-
-      // 7. KURKURE MOMOS
-      { id: 32, name: "Veg Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/SwrYbY68/images-19.jpg" },
-      { id: 33, name: "Soya Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/rRm7v6r1/SKU-0107-0-1740333087829.jpg" },
-      { id: 34, name: "Paneer Kurkure Momos", category: "KURKURE MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/vxPMqP4p/Paneer-Kurkure-Momos-scaled.jpg" },
-      { id: 35, name: "Chicken Kurkure Momos", category: "KURKURE MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/G4RjdVG9/IMG-35cf009d-5f10-436d-961a-830a4b1879bc.jpg" },
-
-      // 8. MALAI MOMOS
-      { id: 36, name: "Veg Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/KxqCkwvD/sddefault.jpg" },
-      { id: 37, name: "Soya Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/pY2w8tc/8793c9a94deea87e83f2479bc32f61df.webp" },
-      { id: 38, name: "Paneer Malai Momos", category: "MALAI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/svsQBfNT/images-23.jpg" },
-      { id: 39, name: "Chicken Malai Momos", category: "MALAI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/r2rM9RyC/2026-09-22-6ab251e15aa30.webp" },
-
-      // 9. AACHARI MOMOS
-      { id: 40, name: "Veg Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/hxqvHW2v/file-000000008b708212b04ff7853d2a9d9e.png" },
-      { id: 41, name: "Soya Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/Z6xHmDyR/Paneer-Achari-Momos-Recipe-5.png" },
-      { id: 42, name: "Paneer Aachari Momos", category: "AACHARI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/B2WSPBwj/file-00000000f15881fdb10d49b3a74b4aa6.png" },
-      { id: 43, name: "Chicken Aachari Momos", category: "AACHARI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/7JB8By9z/file-000000008db881fdb6aa6e36e01c2993.png" },
-
-      // 10. TANDOORI MOMOS
-      { id: 44, name: "Veg Tandoori Momos", category: "TANDOORI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/f6dJjwx/images-25.jpg" },
-      { id: 45, name: "Tandoori Soya Momos", category: "TANDOORI MOMOS", type: "VEG", half: 80, full: 150, img: "https://i.ibb.co/RRbSVfW/images-26.jpg" },
-      { id: 46, name: "Tandoori Paneer Momos", category: "TANDOORI MOMOS", type: "VEG", half: 100, full: 180, img: "https://i.ibb.co/ZRr1KfLt/images-33.jpg" },
-      { id: 47, name: "Tandoori Chicken Momos", category: "TANDOORI MOMOS", type: "NONVEG", half: 100, full: 180, img: "https://i.ibb.co/LDTTCbLw/images-28.jpg" },
-
-      // 11. CHAAP
-      { id: 48, name: "Fry Chaap", category: "CHAAP", type: "VEG", half: 50, full: 100, img: "https://i.ibb.co/9kccy5yv/file-00000000e4d481fdb9507cb69c0daf58.png" },
-      { id: 49, name: "Chilli Chaap", category: "CHAAP", type: "VEG", half: 70, full: 120, img: "https://i.ibb.co/zWgtz30K/images-29.jpg" },
-      { id: 50, name: "Malai Chaap", category: "CHAAP", type: "VEG", half: 80, full: 120, img: "https://i.ibb.co/Z9Whzg0/malai-soya-chaap.jpg" },
-      { id: 51, name: "Aachari Chaap", category: "CHAAP", type: "VEG", half: 80, full: 120, img: "https://i.ibb.co/XN4FTpH/images-30.jpg" },
-      { id: 52, name: "Tandoori Chaap", category: "CHAAP", type: "VEG", half: 100, full: 120, img: "https://i.ibb.co/XZb8GdpB/images-31.jpg" }
-    ];
-
-    const STORAGE_KEY = "samariya_order_state_v5";
-    let activeCategory = "ALL";
-
-    const defaultState = {
-      cart: [],
-      decision: "Pending",
-      prepMinutes: 15,
-      riderStatus: "खाना तैयार किया जा रहा है",
-      riderLocation: "Mangolpuri, Delhi",
-      etaMinutes: 25,
-      lastUpdated: new Date().toLocaleTimeString()
-    };
-
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
-      } catch {
-        return { ...defaultState };
-      }
-    }
-
-    function saveState() {
-      state.lastUpdated = new Date().toLocaleTimeString();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      renderAll();
-    }
-
-    function openAdminMode() {
-      document.getElementById("customer-panel").classList.add("hidden");
-      document.getElementById("floating-status-card").classList.add("hidden");
-      document.getElementById("admin-panel").classList.remove("hidden");
-      document.getElementById("panel-subtitle").textContent = "Admin Panel • Order & Live Delivery Control";
-
-      document.getElementById("admin-prep-mins").value = state.prepMinutes;
-      document.getElementById("admin-rider-status").value = state.riderStatus;
-      document.getElementById("admin-rider-location").value = state.riderLocation;
-      document.getElementById("admin-eta-mins").value = state.etaMinutes;
-    }
-
-    function renderCategories() {
-      const cats = ["ALL", ...new Set(MENU_ITEMS.map(i => i.category))];
-      const bar = document.getElementById("category-bar");
-      bar.innerHTML = cats.map(c => `
-        <button class="cat-btn ${activeCategory === c ? "active" : ""}" onclick="setCategory('${c}')">${c}</button>
-      `).join("");
-    }
-
-    function setCategory(cat) {
-      activeCategory = cat;
-      renderCategories();
-      renderMenu();
-    }
-
-    function renderMenu() {
-      const container = document.getElementById("menu-list");
-      const list = activeCategory === "ALL"
-        ? MENU_ITEMS
-        : MENU_ITEMS.filter(i => i.category === activeCategory);
-
-      container.innerHTML = list.map(item => `
-        <div class="menu-card">
-          <img class="menu-thumb" src="${item.img}" alt="${item.name}" onerror="this.style.visibility='hidden'">
-          <div class="menu-info">
-            <span class="veg-badge ${item.type === "VEG" ? "badge-veg" : "badge-nonveg"}">${item.type}</span>
-            <h3>${item.name}</h3>
-            <p>${item.category} • Half: ₹${item.half} | Full: ₹${item.full}</p>
-          </div>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <button class="btn btn-outline" onclick="addToCart('${item.name} (Half)', ${item.half})">+ Half ₹${item.half}</button>
-            <button class="btn btn-primary" onclick="addToCart('${item.name} (Full)', ${item.full})">+ Full ₹${item.full}</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function addToCart(label, price) {
-      const existing = state.cart.find(c => c.name === label);
-      if (existing) existing.qty += 1;
-      else state.cart.push({ name: label, price, qty: 1 });
-      saveState();
-    }
-
-    function renderCart() {
-      const el = document.getElementById("cart-summary");
-      if (!state.cart.length) {
-        el.textContent = "अभी कोई आइटम नहीं जुड़ा है।";
-        return;
-      }
-      const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-      el.innerHTML = state.cart
-        .map(item => `<div>${item.name} × ${item.qty} = ₹${item.price * item.qty}</div>`)
-        .join("") + `<div style="margin-top:6px; font-weight:700; color:#0f172a;">कुल राशि: ₹${total}</div>`;
-    }
-
-    function getOrderSummaryText() {
-      const name = document.getElementById("customer-name").value.trim() || "Customer";
-      const phone = document.getElementById("customer-phone").value.trim() || "Not provided";
-      const type = document.querySelector('input[name="orderType"]:checked')?.value || "Takeaway";
-      const itemsText = state.cart.length
-        ? state.cart.map(i => `- ${i.name} x${i.qty} (₹${i.price * i.qty})`).join("\n")
-        : "- (कार्ट खाली है)";
-      const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-
-      return `Namaste Samariya's Foods! New Order (${type}):\nName: ${name}\nDetail: ${phone}\nItems:\n${itemsText}\nTotal: ₹${total}`;
-    }
-
-    function placeOrder() {
-      const type = document.querySelector('input[name="orderType"]:checked')?.value || "Takeaway";
-      if (type === "WhatsApp") {
-        orderViaWhatsApp();
-        return;
-      }
-      state.decision = "Pending";
-      saveState();
-      alert(`Thank you! आपका ${type} ऑर्डर प्लेस हो गया है। फ्लोटिंग कार्ड पर टैप करके लाइव स्टेटस देखें।`);
-    }
-
-    function orderViaWhatsApp() {
-      const text = encodeURIComponent(getOrderSummaryText());
-      window.open(`https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${text}`, "_blank");
-    }
-
-    function setOrderDecision(decision) {
-      state.decision = decision;
-      saveState();
-      showSavedNotice(`ऑर्डर स्टेटस "${decision}" सेट हो गया है।`);
-    }
-
-    function saveAdminTracking() {
-      state.prepMinutes = Number(document.getElementById("admin-prep-mins").value) || 15;
-      state.riderStatus = document.getElementById("admin-rider-status").value;
-      state.riderLocation = document.getElementById("admin-rider-location").value.trim() || "Mangolpuri, Delhi";
-      state.etaMinutes = Number(document.getElementById("admin-eta-mins").value) || 20;
-      saveState();
-      showSavedNotice("लाइव ट्रैकिंग अपडेट सेव हो गई।");
-    }
-
-    function showSavedNotice(msg) {
-      const el = document.getElementById("admin-saved-msg");
-      el.textContent = msg;
-      setTimeout(() => { el.textContent = ""; }, 3000);
-    }
-
-    function renderStatusUI() {
-      const dot = document.getElementById("floating-dot");
-      const label = document.getElementById("floating-label");
-      const badge = document.getElementById("modal-decision-badge");
-      const tracker = document.getElementById("modal-live-tracker");
-      const mapFrame = document.getElementById("live-map-iframe");
-
-      dot.className = "dot";
-      badge.className = "status-badge";
-
-      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
-      const cartText = totalQty > 0 ? ` (${totalQty})` : "";
-
-      if (state.decision === "Accepted") {
-        dot.classList.add("accepted");
-        badge.classList.add("badge-accepted");
-        label.textContent = `🛒 Accepted${cartText}`;
-        badge.textContent = "Accepted";
-      } else if (state.decision === "Cancelled") {
-        dot.classList.add("cancelled");
-        badge.classList.add("badge-cancelled");
-        label.textContent = `🛒 Cancelled${cartText}`;
-        badge.textContent = "Cancelled";
-      } else {
-        badge.classList.add("badge-pending");
-        label.textContent = `🛒 Order: Pending${cartText}`;
-        badge.textContent = "Pending";
-      }
-
-      tracker.innerHTML = `
-        <div><strong>खाना रेडी होने का समय:</strong> लगभग ${state.prepMinutes} मिनट</div>
-        <div><strong>डिलीवरी पार्टनर:</strong> ${state.riderStatus}</div>
-        <div><strong>लाइव लोकेशन:</strong> ${state.riderLocation}</div>
-        <div><strong>पहुँचने में लगने वाला समय (ETA):</strong> लगभग ${state.etaMinutes} मिनट</div>
-        <div style="font-size:11px; color:var(--muted); margin-top:6px;">अंतिम अपडेट: ${state.lastUpdated}</div>
-      `;
-
-      const mapQuery = encodeURIComponent(state.riderLocation || "Mangolpuri, Delhi");
-      mapFrame.src = `https://maps.google.com/maps?q=${mapQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
-    }
-
-    function toggleStatusModal(open) {
-      document.getElementById("status-modal").classList.toggle("open", open);
-    }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === "status-modal") toggleStatusModal(false);
-    }
-
-    (function makeFloatingCardMovable() {
-      const card = document.getElementById("floating-status-card");
-      let isDragging = false;
-      let movedDistance = 0;
-      let startX = 0, startY = 0;
-      let origLeft = 0, origTop = 0;
-
-      card.addEventListener("pointerdown", (e) => {
-        isDragging = true;
-        movedDistance = 0;
-        const rect = card.getBoundingClientRect();
-        card.style.left = rect.left + "px";
-        card.style.top = rect.top + "px";
-        card.style.right = "auto";
-        card.style.bottom = "auto";
-        origLeft = rect.left;
-        origTop = rect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        card.setPointerCapture(e.pointerId);
-      });
-
-      card.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        movedDistance += Math.hypot(dx, dy);
-        startX = e.clientX;
-        startY = e.clientY;
-
-        const maxX = window.innerWidth - card.offsetWidth - 8;
-        const maxY = window.innerHeight - card.offsetHeight - 8;
-        const nextLeft = Math.min(Math.max(8, origLeft + dx), Math.max(8, maxX));
-        const nextTop = Math.min(Math.max(8, origTop + dy), Math.max(8, maxY));
-
-        origLeft = nextLeft;
-        origTop = nextTop;
-        card.style.left = nextLeft + "px";
-        card.style.top = nextTop + "px";
-      });
-
-      card.addEventListener("pointerup", (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        card.releasePointerCapture(e.pointerId);
-        if (movedDistance < 6) {
-          toggleStatusModal(true);
-        }
-      });
-    })();
-
-    window.addEventListener("storage", (e) => {
-      if (e.key === STORAGE_KEY) {
-        state = loadState();
-        renderAll();
-      }
+    // 52 Menu Items with image URLs
+    const MENU_ITEMS = Array.from({ length: 52 }, (_, idx) => {
+      const num = idx + 1;
+      const sampleImages = [
+        "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=70",
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=70",
+        "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=70",
+        "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=70",
+        "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=70",
+        "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=70"
+      ];
+      return {
+        id: "item_" + num,
+        name: "Samariya Special Dish #" + num,
+        price: 99 + ((num * 15) % 250),
+        img: sampleImages[idx % sampleImages.length]
+      };
     });
 
-    function renderAll() {
-      renderCategories();
-      renderMenu();
-      renderCart();
-      renderStatusUI();
+    const state = {
+      mode: "Delivery",
+      cart: {},
+      tracking: {
+        status: "Pending",
+        eta: "25 mins",
+        location: "Mangolpuri, Delhi"
+      }
+    };
+
+    const menuGrid = document.getElementById("menuGrid");
+    const cartSummary = document.getElementById("cartSummary");
+    const selectedModeText = document.getElementById("selectedModeText");
+
+    function renderMenu() {
+      menuGrid.innerHTML = MENU_ITEMS.map((item) => {
+        const qty = state.cart[item.id] || 0;
+        return `
+          <div class="food-card">
+            <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
+            <div class="food-body">
+              <div class="food-name">${item.name}</div>
+              <div class="food-footer">
+                <span class="price">₹${item.price}</span>
+                <div class="qty-box">
+                  <button type="button" class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+                  <span>${qty}</span>
+                  <button type="button" class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateCartBar();
     }
 
-    const params = new URLSearchParams(window.location.search);
-    if (window.location.hash === "#admin" || params.get("admin") === "8127" || params.get("panel") === "admin") {
-      openAdminMode();
-    } else {
-      renderAll();
+    window.changeQty = function(id, delta) {
+      const next = Math.max(0, (state.cart[id] || 0) + delta);
+      if (next === 0) delete state.cart[id];
+      else state.cart[id] = next;
+      renderMenu();
+    };
+
+    function updateCartBar() {
+      let totalQty = 0;
+      let totalPrice = 0;
+      for (const item of MENU_ITEMS) {
+        const q = state.cart[item.id] || 0;
+        totalQty += q;
+        totalPrice += q * item.price;
+      }
+      cartSummary.textContent = `${totalQty} Items • ₹${totalPrice}`;
     }
+
+    document.querySelectorAll(".pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        selectedModeText.textContent = state.mode;
+      });
+    });
+
+    function updateTrackingUI() {
+      const badge = document.getElementById("liveStatusBadge");
+      const etaEl = document.getElementById("liveEtaText");
+      const locEl = document.getElementById("liveLocText");
+      const mapEl = document.getElementById("liveMapFrame");
+
+      badge.textContent = state.tracking.status;
+      badge.className = "status-badge";
+      if (state.tracking.status === "Accepted") badge.classList.add("accepted");
+      if (state.tracking.status === "Cancelled") badge.classList.add("cancelled");
+
+      etaEl.textContent = state.tracking.eta;
+      locEl.textContent = state.tracking.location;
+      mapEl.src = `https://www.google.com/maps?q=${encodeURIComponent(state.tracking.location)}&output=embed`;
+    }
+
+    // Drag-and-drop for floating tracker
+    const tracker = document.getElementById("floatingTracker");
+    const handle = document.getElementById("trackerDragHandle");
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.target.id === "toggleTrackerBtn") return;
+      dragging = true;
+      const rect = tracker.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const left = Math.max(8, Math.min(window.innerWidth - tracker.offsetWidth - 8, e.clientX - offsetX));
+      const top = Math.max(8, Math.min(window.innerHeight - tracker.offsetHeight - 8, e.clientY - offsetY));
+      tracker.style.left = left + "px";
+      tracker.style.top = top + "px";
+      tracker.style.right = "auto";
+    });
+
+    handle.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+
+    document.getElementById("toggleTrackerBtn").addEventListener("click", () => {
+      const body = document.getElementById("trackerBody");
+      const btn = document.getElementById("toggleTrackerBtn");
+      const hidden = body.style.display === "none";
+      body.style.display = hidden ? "flex" : "none";
+      btn.textContent = hidden ? "–" : "+";
+    });
+
+    // Hidden Admin access via ?admin=8127 or #admin
+    function checkAdminAccess() {
+      const params = new URLSearchParams(window.location.search);
+      const isAdmin = params.get("admin") === "8127" || window.location.hash === "#admin";
+      const adminPanel = document.getElementById("adminPanel");
+      if (isAdmin) {
+        adminPanel.style.display = "block";
+      }
+    }
+
+    document.getElementById("saveAdminBtn").addEventListener("click", () => {
+      state.tracking.status = document.getElementById("adminStatusSelect").value;
+      state.tracking.eta = document.getElementById("adminEtaInput").value.trim() || "20 mins";
+      state.tracking.location = document.getElementById("adminLocInput").value.trim() || "Mangolpuri, Delhi";
+      updateTrackingUI();
+      alert("Live status update ho gaya!");
+    });
+
+    document.getElementById("checkoutBtn").addEventListener("click", () => {
+      const lines = [];
+      let total = 0;
+      for (const item of MENU_ITEMS) {
+        const q = state.cart[item.id] || 0;
+        if (q > 0) {
+          lines.push(`- ${item.name} x${q} (₹${item.price * q})`);
+          total += item.price * q;
+        }
+      }
+      if (lines.length === 0) {
+        alert("Pehle kam se kam ek item add karo.");
+        return;
+      }
+      const msg = encodeURIComponent(
+        `Namaste Samariya's Foods!\nMode: ${state.mode}\nItems:\n${lines.join("\n")}\nTotal: ₹${total}`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank", "noopener");
+    });
+
+    checkAdminAccess();
+    renderMenu();
+    updateTrackingUI();
   </script>
 </body>
 </html>
