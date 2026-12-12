@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samariya's Foods — Ordering & Live Tracker</title>
+  <title>Samariya's Foods — Mangolpuri, Delhi</title>
   <style>
     :root {
-      --bg: #f6f7fb;
+      --bg: #f8fafc;
       --card: #ffffff;
-      --text: #18181b;
+      --text: #0f172a;
       --muted: #64748b;
       --primary: #e11d48;
       --primary-dark: #be123c;
@@ -19,7 +19,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
 
     header {
       background: #fff;
@@ -33,30 +33,18 @@
       align-items: center;
       gap: 10px;
     }
-    .brand h1 { font-size: 18px; color: var(--primary); }
+    .brand h1 { font-size: 19px; color: var(--primary); font-weight: 800; }
     .brand p { font-size: 12px; color: var(--muted); }
-
-    .panel-switch {
-      display: flex;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-    }
-    .panel-switch button {
-      border: none;
-      background: transparent;
+    .call-chip {
+      background: #fff1f2;
+      color: var(--primary);
+      border: 1px solid #fecdd3;
       padding: 6px 10px;
-      border-radius: 8px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .panel-switch button.active {
-      background: #fff;
-      color: var(--text);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
     }
 
     .container { max-width: 760px; margin: 14px auto; padding: 0 14px; }
@@ -97,10 +85,11 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .menu-thumb {
-      width: 74px;
-      height: 74px;
+      width: 76px;
+      height: 76px;
       border-radius: 10px;
       object-fit: cover;
       background: #f1f5f9;
@@ -133,7 +122,7 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-wa { background: var(--whatsapp); color: #fff; width: 100%; margin-top: 8px; padding: 10px; font-size: 14px; }
+    .btn-wa { background: var(--whatsapp); color: #fff; width: 100%; margin-top: 8px; padding: 11px; font-size: 14px; }
 
     .box {
       background: var(--card);
@@ -172,17 +161,26 @@
       background: #fff;
     }
 
-    /* Movable Floating Card (Customer Only) */
+    .footer-contact {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 18px;
+      line-height: 1.8;
+    }
+    .footer-contact a { color: var(--text); font-weight: 600; text-decoration: none; }
+
+    /* Movable Floating Cart / Status Card (Customer Only) */
     #floating-status-card {
       position: fixed;
       right: 16px;
       bottom: 20px;
       z-index: 60;
-      background: #18181b;
+      background: #0f172a;
       color: #fff;
       padding: 10px 14px;
       border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.24);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
       cursor: grab;
       user-select: none;
       touch-action: none;
@@ -241,6 +239,14 @@
       line-height: 1.65;
     }
 
+    .map-frame {
+      width: 100%;
+      height: 150px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -249,12 +255,9 @@
   <header>
     <div class="brand">
       <h1>Samariya's Foods</h1>
-      <p id="panel-subtitle">Customer Panel • Mangolpuri, Delhi</p>
+      <p id="panel-subtitle">Mangolpuri, Delhi</p>
     </div>
-    <div class="panel-switch">
-      <button id="btn-customer-view" class="active" onclick="switchPanel('customer')">Customer</button>
-      <button id="btn-admin-view" onclick="switchPanel('admin')">Admin</button>
-    </div>
+    <a class="call-chip" href="tel:7678303028">Call: 7678303028</a>
   </header>
 
   <!-- ==================== CUSTOMER PANEL ==================== -->
@@ -268,8 +271,8 @@
         अभी कोई आइटम नहीं जुड़ा है।
       </div>
 
-      <input id="customer-name" class="input" type="text" placeholder="आपका नाम (ज़रूरी नहीं)" />
-      <input id="customer-phone" class="input" type="tel" placeholder="मोबाइल / डिलीवरी पता (ज़रूरी नहीं)" />
+      <input id="customer-name" class="input" type="text" placeholder="आपका नाम" />
+      <input id="customer-phone" class="input" type="tel" placeholder="मोबाइल नंबर / पूरा पता" />
 
       <div class="order-types">
         <label class="type-option">
@@ -286,18 +289,23 @@
         </label>
       </div>
 
-      <button class="btn btn-primary" style="width:100%; padding:10px; font-size:14px;" onclick="placeOrder()">ऑर्डर प्लेस करें</button>
-      <button class="btn btn-wa" onclick="orderViaWhatsApp()">WhatsApp पर ऑर्डर भेजें</button>
+      <button class="btn btn-primary" style="width:100%; padding:11px; font-size:14px;" onclick="placeOrder()">ऑर्डर प्लेस करें</button>
+      <button class="btn btn-wa" onclick="orderViaWhatsApp()">WhatsApp पर ऑर्डर भेजें (8527483373)</button>
     </section>
+
+    <div class="footer-contact">
+      <div>Call: <a href="tel:7678303028">7678303028</a> • WhatsApp: <a href="https://wa.me/918527483373" target="_blank">8527483373</a></div>
+      <div>Mangolpuri, Delhi</div>
+    </div>
   </main>
 
-  <!-- Movable Floating Status Card (Customer Only) -->
-  <div id="floating-status-card" title="खींचकर मूव करें या टैप करके स्टेटस देखें">
+  <!-- Movable Floating Cart & Live Status Card (Customer Only) -->
+  <div id="floating-status-card" title="खींचकर मूव करें या टैप करके लाइव स्टेटस देखें">
     <span id="floating-dot" class="dot"></span>
-    <span id="floating-label">Order Status</span>
+    <span id="floating-label">🛒 Order: Pending</span>
   </div>
 
-  <!-- Customer Status Modal -->
+  <!-- Customer Live Status & Map Modal -->
   <div id="status-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -311,15 +319,16 @@
       </div>
 
       <div class="tracker-box" id="modal-live-tracker"></div>
+      <iframe id="live-map-iframe" class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
   </div>
 
-  <!-- ==================== ADMIN PANEL ==================== -->
+  <!-- ==================== ADMIN PANEL (सिर्फ़ ?admin=8127 या #admin से खुलता है) ==================== -->
   <section id="admin-panel" class="container hidden">
     <div class="box">
       <h2>Admin कंट्रोल पैनल</h2>
       <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
-        यहाँ से ऑर्डर को Accept या Cancel करें और खाना तैयार होने व डिलीवरी पार्टनर का लाइव स्टेटस अपडेट करें।
+        यहाँ से ऑर्डर Accept/Cancel करें और लाइव लोकेशन व समय अपडेट करें।
       </p>
 
       <label style="font-size:13px; font-weight:600;">ऑर्डर एक्सेप्ट / कैंसिल:</label>
@@ -328,7 +337,7 @@
         <button class="btn btn-danger" style="flex:1; padding:10px;" onclick="setOrderDecision('Cancelled')">Order Cancelled</button>
       </div>
 
-      <label style="font-size:13px; font-weight:600;">खाना रेडी होने में कितना समय लगेगा (मिनट):</label>
+      <label style="font-size:13px; font-weight:600;">खाना रेडी होने में समय (मिनट):</label>
       <input id="admin-prep-mins" class="input" type="number" min="1" max="120" />
 
       <label style="font-size:13px; font-weight:600;">डिलीवरी पार्टनर स्टेटस:</label>
@@ -341,9 +350,9 @@
       </select>
 
       <label style="font-size:13px; font-weight:600;">डिलीवरी पार्टनर अभी कहाँ पहुँचा है:</label>
-      <input id="admin-rider-location" class="input" type="text" placeholder="जैसे: Mangolpuri Block C के पास" />
+      <input id="admin-rider-location" class="input" type="text" placeholder="जैसे: Mangolpuri Block C, Delhi" />
 
-      <label style="font-size:13px; font-weight:600;">पहुँचने में कितना समय लगेगा (ETA मिनट):</label>
+      <label style="font-size:13px; font-weight:600;">पहुँचने में समय (ETA मिनट):</label>
       <input id="admin-eta-mins" class="input" type="number" min="1" max="120" />
 
       <button class="btn btn-primary" style="width:100%; padding:10px; font-size:14px;" onclick="saveAdminTracking()">लाइव अपडेट सेव करें</button>
@@ -352,8 +361,8 @@
   </section>
 
   <script>
-    // अपना असली WhatsApp नंबर यहाँ डालें (देश के कोड के साथ, बिना + या स्पेस के)
-    const SHOP_WHATSAPP_NUMBER = "919999999999";
+    const SHOP_CALL_NUMBER = "7678303028";
+    const SHOP_WHATSAPP_NUMBER = "918527483373";
 
     const MENU_ITEMS = [
       // 1. CHOWMEIN
@@ -431,7 +440,7 @@
       { id: 52, name: "Tandoori Chaap", category: "CHAAP", type: "VEG", half: 100, full: 120, img: "https://i.ibb.co/XZb8GdpB/images-31.jpg" }
     ];
 
-    const STORAGE_KEY = "samariya_order_state_v4";
+    const STORAGE_KEY = "samariya_order_state_v5";
     let activeCategory = "ALL";
 
     const defaultState = {
@@ -439,7 +448,7 @@
       decision: "Pending",
       prepMinutes: 15,
       riderStatus: "खाना तैयार किया जा रहा है",
-      riderLocation: "Samariya's Foods किचन (Mangolpuri)",
+      riderLocation: "Mangolpuri, Delhi",
       etaMinutes: 25,
       lastUpdated: new Date().toLocaleTimeString()
     };
@@ -461,23 +470,16 @@
       renderAll();
     }
 
-    function switchPanel(mode) {
-      const isAdmin = mode === "admin";
-      document.getElementById("customer-panel").classList.toggle("hidden", isAdmin);
-      document.getElementById("admin-panel").classList.toggle("hidden", !isAdmin);
-      document.getElementById("floating-status-card").classList.toggle("hidden", isAdmin);
-      document.getElementById("btn-customer-view").classList.toggle("active", !isAdmin);
-      document.getElementById("btn-admin-view").classList.toggle("active", isAdmin);
-      document.getElementById("panel-subtitle").textContent = isAdmin
-        ? "Admin Panel • Order & Live Delivery Control"
-        : "Customer Panel • Mangolpuri, Delhi";
+    function openAdminMode() {
+      document.getElementById("customer-panel").classList.add("hidden");
+      document.getElementById("floating-status-card").classList.add("hidden");
+      document.getElementById("admin-panel").classList.remove("hidden");
+      document.getElementById("panel-subtitle").textContent = "Admin Panel • Order & Live Delivery Control";
 
-      if (isAdmin) {
-        document.getElementById("admin-prep-mins").value = state.prepMinutes;
-        document.getElementById("admin-rider-status").value = state.riderStatus;
-        document.getElementById("admin-rider-location").value = state.riderLocation;
-        document.getElementById("admin-eta-mins").value = state.etaMinutes;
-      }
+      document.getElementById("admin-prep-mins").value = state.prepMinutes;
+      document.getElementById("admin-rider-status").value = state.riderStatus;
+      document.getElementById("admin-rider-location").value = state.riderLocation;
+      document.getElementById("admin-eta-mins").value = state.etaMinutes;
     }
 
     function renderCategories() {
@@ -532,7 +534,7 @@
       const total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
       el.innerHTML = state.cart
         .map(item => `<div>${item.name} × ${item.qty} = ₹${item.price * item.qty}</div>`)
-        .join("") + `<div style="margin-top:6px; font-weight:700; color:#18181b;">कुल राशि: ₹${total}</div>`;
+        .join("") + `<div style="margin-top:6px; font-weight:700; color:#0f172a;">कुल राशि: ₹${total}</div>`;
     }
 
     function getOrderSummaryText() {
@@ -555,7 +557,7 @@
       }
       state.decision = "Pending";
       saveState();
-      alert(`${type} ऑर्डर प्लेस हो गया है। फ्लोटिंग कार्ड पर टैप करके स्टेटस देखें।`);
+      alert(`Thank you! आपका ${type} ऑर्डर प्लेस हो गया है। फ्लोटिंग कार्ड पर टैप करके लाइव स्टेटस देखें।`);
     }
 
     function orderViaWhatsApp() {
@@ -572,7 +574,7 @@
     function saveAdminTracking() {
       state.prepMinutes = Number(document.getElementById("admin-prep-mins").value) || 15;
       state.riderStatus = document.getElementById("admin-rider-status").value;
-      state.riderLocation = document.getElementById("admin-rider-location").value.trim() || "रास्ते में";
+      state.riderLocation = document.getElementById("admin-rider-location").value.trim() || "Mangolpuri, Delhi";
       state.etaMinutes = Number(document.getElementById("admin-eta-mins").value) || 20;
       saveState();
       showSavedNotice("लाइव ट्रैकिंग अपडेट सेव हो गई।");
@@ -589,33 +591,40 @@
       const label = document.getElementById("floating-label");
       const badge = document.getElementById("modal-decision-badge");
       const tracker = document.getElementById("modal-live-tracker");
+      const mapFrame = document.getElementById("live-map-iframe");
 
       dot.className = "dot";
       badge.className = "status-badge";
 
+      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const cartText = totalQty > 0 ? ` (${totalQty})` : "";
+
       if (state.decision === "Accepted") {
         dot.classList.add("accepted");
         badge.classList.add("badge-accepted");
-        label.textContent = "Order: Accepted";
+        label.textContent = `🛒 Accepted${cartText}`;
         badge.textContent = "Accepted";
       } else if (state.decision === "Cancelled") {
         dot.classList.add("cancelled");
         badge.classList.add("badge-cancelled");
-        label.textContent = "Order: Cancelled";
+        label.textContent = `🛒 Cancelled${cartText}`;
         badge.textContent = "Cancelled";
       } else {
         badge.classList.add("badge-pending");
-        label.textContent = "Order: Pending";
+        label.textContent = `🛒 Order: Pending${cartText}`;
         badge.textContent = "Pending";
       }
 
       tracker.innerHTML = `
         <div><strong>खाना रेडी होने का समय:</strong> लगभग ${state.prepMinutes} मिनट</div>
         <div><strong>डिलीवरी पार्टनर:</strong> ${state.riderStatus}</div>
-        <div><strong>अभी कहाँ पहुँचा है:</strong> ${state.riderLocation}</div>
+        <div><strong>लाइव लोकेशन:</strong> ${state.riderLocation}</div>
         <div><strong>पहुँचने में लगने वाला समय (ETA):</strong> लगभग ${state.etaMinutes} मिनट</div>
         <div style="font-size:11px; color:var(--muted); margin-top:6px;">अंतिम अपडेट: ${state.lastUpdated}</div>
       `;
+
+      const mapQuery = encodeURIComponent(state.riderLocation || "Mangolpuri, Delhi");
+      mapFrame.src = `https://maps.google.com/maps?q=${mapQuery}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
     }
 
     function toggleStatusModal(open) {
@@ -691,11 +700,12 @@
       renderStatusUI();
     }
 
-    if (window.location.hash === "#admin" || new URLSearchParams(window.location.search).get("panel") === "admin") {
-      switchPanel("admin");
+    const params = new URLSearchParams(window.location.search);
+    if (window.location.hash === "#admin" || params.get("admin") === "8127" || params.get("panel") === "admin") {
+      openAdminMode();
+    } else {
+      renderAll();
     }
-
-    renderAll();
   </script>
 </body>
 </html>
