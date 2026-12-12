@@ -30,34 +30,98 @@
       padding-bottom: 92px;
     }
 
-    /* Zomato-Style Splash Screen */
+    /* Zomato-Style Animated Food Splash Screen */
     #splashScreen {
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: linear-gradient(155deg, #e23744 0%, #c81e2d 100%);
+      background: #141414;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       color: #fff;
       text-align: center;
-      animation: splashOut 0.55s ease 1.8s forwards;
+      overflow: hidden;
+      animation: splashOut 0.6s ease 3.6s forwards;
+    }
+
+    .splash-slides {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .splash-slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.04);
+    }
+
+    .splash-slide.s1 {
+      background-image: url("https://i.ibb.co/99pCbBHL/images-8.jpg");
+      animation: kenBurns1 3.6s ease forwards;
+    }
+
+    .splash-slide.s2 {
+      background-image: url("https://i.ibb.co/S7QyDRnr/vegetable-chow-mein-square.jpg");
+      animation: kenBurns2 3.6s ease forwards;
+    }
+
+    .splash-slide.s3 {
+      background-image: url("https://i.ibb.co/vxPMqP4p/Paneer-Kurkure-Momos-scaled.jpg");
+      animation: kenBurns3 3.6s ease forwards;
+    }
+
+    @keyframes kenBurns1 {
+      0% { opacity: 0.72; transform: scale(1.02) translate(0, 0); }
+      35% { opacity: 0.72; transform: scale(1.13) translate(-2%, -1.5%); }
+      45% { opacity: 0; transform: scale(1.15) translate(-2.5%, -2%); }
+      100% { opacity: 0; transform: scale(1.15); }
+    }
+
+    @keyframes kenBurns2 {
+      0%, 32% { opacity: 0; transform: scale(1.14) translate(2%, 1%); }
+      42%, 68% { opacity: 0.72; transform: scale(1.04) translate(0, 0); }
+      78%, 100% { opacity: 0; transform: scale(1.02) translate(-1%, 1%); }
+    }
+
+    @keyframes kenBurns3 {
+      0%, 66% { opacity: 0; transform: scale(1.03) translate(0, 2%); }
+      76%, 100% { opacity: 0.75; transform: scale(1.14) translate(0, -1.5%); }
+    }
+
+    .splash-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(18,18,18,0.45) 0%, rgba(18,18,18,0.78) 100%);
+    }
+
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 20px;
     }
 
     #splashScreen h1 {
-      font-size: 2.3rem;
+      font-size: 2.45rem;
       font-weight: 900;
       font-style: italic;
       letter-spacing: 0.4px;
-      animation: zoomPop 0.65s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+      color: #fff;
+      text-shadow: 0 4px 20px rgba(226, 55, 68, 0.7);
+      animation: zoomPop 0.7s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
     }
 
     #splashScreen p {
-      font-size: 0.95rem;
-      opacity: 0.92;
-      margin-top: 6px;
-      animation: fadeUp 0.5s ease 0.25s both;
+      font-size: 0.98rem;
+      opacity: 0.95;
+      margin-top: 8px;
+      animation: fadeUp 0.6s ease 0.25s both;
     }
 
     @keyframes zoomPop {
@@ -222,6 +286,33 @@
       overflow: hidden;
       box-shadow: 0 3px 14px rgba(0,0,0,0.06);
       border: 1px solid #f0f0f0;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* Smooth Animation for Chilli Potato */
+    .food-card.chilli-potato-anim {
+      border: 1.5px solid rgba(226, 55, 68, 0.35);
+      animation: chilliFloatGlow 2.4s ease-in-out infinite;
+    }
+
+    .food-card.chilli-potato-anim .img-wrap img {
+      animation: chilliPhotoZoom 3.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes chilliFloatGlow {
+      0%, 100% {
+        transform: translateY(0);
+        box-shadow: 0 4px 16px rgba(226, 55, 68, 0.14);
+      }
+      50% {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 24px rgba(226, 55, 68, 0.26);
+      }
+    }
+
+    @keyframes chilliPhotoZoom {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.07); }
     }
 
     .img-wrap {
@@ -229,6 +320,7 @@
       width: 100%;
       height: 205px;
       background: #eee;
+      overflow: hidden;
     }
 
     .img-wrap img {
@@ -236,6 +328,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      transition: transform 0.35s ease;
     }
 
     .cat-tag {
@@ -709,10 +802,18 @@
 </head>
 <body>
 
-  <!-- Zomato-Style Splash Animation -->
+  <!-- Zomato-Style Animated Food Splash Screen -->
   <div id="splashScreen">
-    <h1>Samariya's Foods</h1>
-    <p>Fresh & Fast Food • Mangolpuri, Delhi</p>
+    <div class="splash-slides">
+      <div class="splash-slide s1"></div>
+      <div class="splash-slide s2"></div>
+      <div class="splash-slide s3"></div>
+    </div>
+    <div class="splash-scrim"></div>
+    <div class="splash-content">
+      <h1>Samariya's Foods</h1>
+      <p>Fresh & Fast Food • Mangolpuri, Delhi</p>
+    </div>
   </div>
 
   <!-- Customer View -->
@@ -1004,8 +1105,9 @@
         const size = state.selectedSize[item.id] || "full";
         const price = size === "half" ? item.half : item.full;
         const q = state.cart[cartKey(item.id, size)] || 0;
+        const isChilliPotato = item.name.toLowerCase() === "chilli potato";
         return `
-          <div class="food-card">
+          <div class="food-card ${isChilliPotato ? "chilli-potato-anim" : ""}">
             <div class="img-wrap">
               <img src="${item.img}" alt="${item.name}" loading="lazy" />
               <span class="cat-tag">${item.category}</span>
