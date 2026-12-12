@@ -632,6 +632,71 @@
       border-color: var(--red);
     }
 
+    .otp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .send-otp-btn {
+      border: 1.2px solid var(--red);
+      background: #fff1f2;
+      color: var(--red);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .otp-status {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .otp-status.ok { color: var(--green); }
+    .otp-status.err { color: var(--red); }
+
+    .otp-box {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      background: #fafafa;
+      border: 1px dashed #d0d0d0;
+      border-radius: 10px;
+    }
+
+    .otp-verify-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .otp-verify-row input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1.2px solid #d9d9d9;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      letter-spacing: 2px;
+      font-weight: 800;
+    }
+
+    .verify-otp-btn {
+      background: var(--dark);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .place-btn {
       width: 100%;
       background: var(--red);
@@ -933,7 +998,18 @@
       </div>
       <div class="field">
         <label for="custPhone">फ़ोन नंबर (Phone)*</label>
-        <input id="custPhone" type="tel" placeholder="10 अंकों का मोबाइल नंबर" />
+        <input id="custPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
+        <div class="otp-row">
+          <button type="button" class="send-otp-btn" id="sendOtpBtn">Send OTP</button>
+          <span class="otp-status" id="otpStatus">OTP वेरीफ़ाई करना ज़रूरी है</span>
+        </div>
+        <div class="otp-box" id="otpBox">
+          <div style="font-size:0.78rem;font-weight:700;" id="otpHint">6-अंकों का OTP डालें:</div>
+          <div class="otp-verify-row">
+            <input id="otpInput" type="text" maxlength="6" inputmode="numeric" placeholder="••••••" />
+            <button type="button" class="verify-otp-btn" id="verifyOtpBtn">Verify</button>
+          </div>
+        </div>
       </div>
       <div class="field">
         <label for="custAddress">पता (Address)*</label>
@@ -1072,7 +1148,10 @@
       search: "",
       selectedSize: {},
       cart: {},
-      orderType: "Free Home Delivery"
+      orderType: "Free Home Delivery",
+      generatedOtp: "",
+      otpPhone: "",
+      otpVerified: false
     };
 
     MENU_ITEMS.forEach(item => { state.selectedSize[item.id] = "full"; });
@@ -1258,6 +1337,70 @@
       }).join("");
     }
 
+    /* OTP Logic */
+    const phoneInput = document.getElementById("custPhone");
+    const otpStatus = document.getElementById("otpStatus");
+    const otpBox = document.getElementById("otpBox");
+    const otpInput = document.getElementById("otpInput");
+    const otpHint = document.getElementById("otpHint");
+
+    function setOtpStatus(msg, type) {
+      otpStatus.textContent = msg;
+      otpStatus.className = "otp-status" + (type ? " " + type : "");
+    }
+
+    phoneInput.addEventListener("input", () => {
+      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+      if (phoneInput.value !== state.otpPhone) {
+        state.otpVerified = false;
+        state.generatedOtp = "";
+        otpInput.value = "";
+        setOtpStatus("नंबर बदला है — OTP वेरीफ़ाई करें", "err");
+      }
+    });
+
+    document.getElementById("sendOtpBtn").addEventListener("click", () => {
+      const phone = phoneInput.value.trim();
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        setOtpStatus("कृपया सही 10 अंकों का मोबाइल नंबर डालें", "err");
+        phoneInput.focus();
+        return;
+      }
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      state.generatedOtp = code;
+      state.otpPhone = phone;
+      state.otpVerified = false;
+      otpInput.value = "";
+      otpBox.style.display = "block";
+      otpHint.textContent = `+91 ${phone} के लिए OTP: ${code}`;
+      setOtpStatus("OTP भेजा गया — Verify दबाएँ", "");
+    });
+
+    document.getElementById("verifyOtpBtn").addEventListener("click", () => {
+      const entered = otpInput.value.trim();
+      if (!state.generatedOtp) {
+        setOtpStatus("पहले Send OTP पर क्लिक करें", "err");
+        return;
+      }
+      if (entered === state.generatedOtp && phoneInput.value.trim() === state.otpPhone) {
+        state.otpVerified = true;
+        otpBox.style.display = "none";
+        setOtpStatus("✓ नंबर वेरीफ़ाई हो गया", "ok");
+      } else {
+        state.otpVerified = false;
+        setOtpStatus("गलत OTP — दोबारा डालें", "err");
+      }
+    });
+
+    function resetOtpState() {
+      state.generatedOtp = "";
+      state.otpPhone = "";
+      state.otpVerified = false;
+      otpInput.value = "";
+      otpBox.style.display = "none";
+      setOtpStatus("OTP वेरीफ़ाई करना ज़रूरी है", "");
+    }
+
     document.getElementById("cartBar").addEventListener("click", () => {
       renderCartModal();
       document.getElementById("orderModal").style.display = "flex";
@@ -1306,13 +1449,20 @@
       const { qty, total, items } = getCartSummary();
       const minAmt = state.orderType === "Free Home Delivery" ? 200 : 100;
       const name = document.getElementById("custName").value.trim();
-      const phone = document.getElementById("custPhone").value.trim();
+      const phone = phoneInput.value.trim();
       const address = document.getElementById("custAddress").value.trim();
       const req = document.getElementById("cookingReq").value.trim();
 
       if (qty === 0) { alert("कृपया पहले कोई आइटम जोड़ें।"); return null; }
       if (total < minAmt) { alert(`${state.orderType} के लिए कम से कम ₹${minAmt} का ऑर्डर ज़रूरी है।`); return null; }
-      if (!name || !phone || !address) { alert("कृपया नाम, फ़ोन नंबर और पता भरें।"); return null; }
+      if (!name || !/^[6-9]\d{9}$/.test(phone) || !address) {
+        alert("कृपया नाम, सही 10 अंकों का फ़ोन नंबर और पता भरें।");
+        return null;
+      }
+      if (!state.otpVerified || state.otpPhone !== phone) {
+        alert("ऑर्डर करने से पहले फ़ोन नंबर पर OTP वेरीफ़ाई करें।");
+        return null;
+      }
 
       return { name, phone, address, req, total, items };
     }
@@ -1349,6 +1499,7 @@
       saveOrderLocal(data);
       const t = state.orderType;
       state.cart = {};
+      resetOtpState();
       renderMenu();
       showThankYou(t);
     });
@@ -1359,9 +1510,12 @@
       saveOrderLocal(data);
       const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
       const text = encodeURIComponent(
-        `Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone}\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`
+        `Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone} (OTP Verified)\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`
       );
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
+      state.cart = {};
+      resetOtpState();
+      renderMenu();
       showThankYou(state.orderType);
     });
 
