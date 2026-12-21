@@ -1071,26 +1071,51 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      RecaptchaVerifier,
-      signInWithPhoneNumber
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    <body>
+<script type="text/javascript">
+var configuration = {
+  widgetId: "366c736c4368303838303936",
+  tokenAuth: "601337TExncrFFCVb6b292d02P1",
+  identifier: "<enter mobile number/email here> (optional)",
+  exposeMethods: "<true | false> (optional)",  // When true will expose the methods for OTP verification. Refer 'How it works?' for more details
+  success: (data) => {
+      // get verified token in response
+      console.log('success response', data);
+  },
+  failure: (error) => {
+      // handle error
+      console.log('failure reason', error);
+  },
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyADM3fJ_6KIjBROBiFazP8sOd6UbrDziJg",
-      authDomain: "samariya-s-food-s.firebaseapp.com",
-      databaseURL: "https://samariya-s-food-s-default-rtdb.firebaseio.com",
-      projectId: "samariya-s-food-s",
-      storageBucket: "samariya-s-food-s.firebasestorage.app",
-      messagingSenderId: "706666343848",
-      appId: "1:706666343848:web:0605900dd401abe5e6419d",
-      measurementId: "G-MT5QQBCH0P"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+};
+</script>
+<script type="text/javascript">
+(function loadOtpScript(urls) {
+    let i = 0;
+    function attempt() {
+        const s = document.createElement('script');
+        s.src = urls[i];
+        s.async = true;
+        s.onload = () => {
+            if (typeof window.initSendOTP === 'function') {
+                window.initSendOTP(configuration);
+            }
+        };
+        s.onerror = () => {
+            i++;
+            if (i < urls.length) {
+                attempt();
+            }
+        };
+        document.head.appendChild(s);
+    }
+    attempt();
+})([
+    'https://verify.msg91.com/otp-provider.js',
+    'https://verify.phone91.com/otp-provider.js'
+]);
+</script>
+</body>
 
     const WHATSAPP_NUMBER = "918527483373";
     const STORAGE_KEY = "samariya_orders_v1";
