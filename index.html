@@ -666,46 +666,6 @@
     .otp-status.ok { color: var(--green); }
     .otp-status.err { color: var(--red); }
 
-    .otp-box {
-      display: none;
-      margin-top: 8px;
-      padding: 10px;
-      background: #fafafa;
-      border: 1px dashed #d0d0d0;
-      border-radius: 10px;
-    }
-
-    .otp-verify-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .otp-verify-row input {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1.2px solid #d9d9d9;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      letter-spacing: 2px;
-      font-weight: 800;
-    }
-
-    .verify-otp-btn {
-      background: var(--dark);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #recaptcha-container {
-      margin-top: 8px;
-    }
-
     .place-btn {
       width: 100%;
       background: var(--red);
@@ -1009,16 +969,8 @@
         <label for="custPhone">फ़ोन नंबर (Phone)*</label>
         <input id="custPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
         <div class="otp-row">
-          <button type="button" class="send-otp-btn" id="sendOtpBtn">Send OTP</button>
+          <button type="button" class="send-otp-btn" id="sendOtpBtn">Verify OTP</button>
           <span class="otp-status" id="otpStatus">OTP वेरीफ़ाई करना ज़रूरी है</span>
-        </div>
-        <div id="recaptcha-container"></div>
-        <div class="otp-box" id="otpBox">
-          <div style="font-size:0.78rem;font-weight:700;" id="otpHint">फ़ोन पर आया 6-अंकों का OTP डालें:</div>
-          <div class="otp-verify-row">
-            <input id="otpInput" type="text" maxlength="6" inputmode="numeric" placeholder="••••••" />
-            <button type="button" class="verify-otp-btn" id="verifyOtpBtn">Verify</button>
-          </div>
         </div>
       </div>
       <div class="field">
@@ -1070,8 +1022,55 @@
     <div id="adminOrdersList"></div>
   </div>
 
-  <script type="module">
-    
+  <!-- MSG91 OTP Widget Configuration & Dynamic Loader -->
+  <script type="text/javascript">
+    var configuration = {
+      widgetId: "366c736c4368303838303936",
+      tokenAuth: "601337TExncrFFCVb6b292d02P1",
+      identifier: "",
+      exposeMethods: true,
+      success: (data) => {
+        console.log("MSG91 OTP success response", data);
+        if (typeof window.onMsg91OtpSuccess === "function") {
+          window.onMsg91OtpSuccess(data);
+        }
+      },
+      failure: (error) => {
+        console.log("MSG91 OTP failure reason", error);
+        if (typeof window.onMsg91OtpFailure === "function") {
+          window.onMsg91OtpFailure(error);
+        }
+      }
+    };
+  </script>
+  <script type="text/javascript">
+    (function loadOtpScript(urls) {
+      let i = 0;
+      function attempt() {
+        const s = document.createElement("script");
+        s.src = urls[i];
+        s.async = true;
+        s.onload = () => {
+          if (typeof window.initSendOTP === "function") {
+            window.initSendOTP(configuration);
+          }
+        };
+        s.onerror = () => {
+          i++;
+          if (i < urls.length) {
+            attempt();
+          }
+        };
+        document.head.appendChild(s);
+      }
+      attempt();
+    })([
+      "https://verify.msg91.com/otp-provider.js",
+      "https://verify.phone91.com/otp-provider.js"
+    ]);
+  </script>
+
+  <script>
     const WHATSAPP_NUMBER = "918527483373";
     const STORAGE_KEY = "samariya_orders_v1";
 
@@ -1160,9 +1159,9 @@
       selectedSize: {},
       cart: {},
       orderType: "Free Home Delivery",
-      confirmationResult: null,
       otpPhone: "",
-      otpVerified: false
+      otpVerified: false,
+      otpToken: ""
     };
 
     MENU_ITEMS.forEach(item => { state.selectedSize[item.id] = "full"; });
@@ -1348,45 +1347,43 @@
       }).join("");
     }
 
-    /* Real Firebase Phone OTP Logic */
+    /* MSG91 OTP Widget Integration */
     const phoneInput = document.getElementById("custPhone");
     const sendOtpBtn = document.getElementById("sendOtpBtn");
-    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
     const otpStatus = document.getElementById("otpStatus");
-    const otpBox = document.getElementById("otpBox");
-    const otpInput = document.getElementById("otpInput");
-    const otpHint = document.getElementById("otpHint");
 
     function setOtpStatus(msg, type) {
       otpStatus.textContent = msg;
       otpStatus.className = "otp-status" + (type ? " " + type : "");
     }
 
-    function ensureRecaptcha() {
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
-          size: "normal",
-          callback: () => {},
-          "expired-callback": () => {
-            setOtpStatus("reCAPTCHA एक्सपायर हो गया, दोबारा Send OTP दबाएँ", "err");
-          }
-        });
-      }
-      return window.recaptchaVerifier;
-    }
+    window.onMsg91OtpSuccess = function(data) {
+      const phone = phoneInput.value.trim();
+      state.otpVerified = true;
+      state.otpPhone = phone;
+      state.otpToken = typeof data === "string" ? data : (data?.message || data?.token || "verified");
+      sendOtpBtn.disabled = false;
+      setOtpStatus("✓ नंबर वेरीफ़ाई हो गया", "ok");
+    };
+
+    window.onMsg91OtpFailure = function(error) {
+      state.otpVerified = false;
+      state.otpToken = "";
+      sendOtpBtn.disabled = false;
+      const reason = error?.message || "OTP वेरीफ़िकेशन असफल रहा";
+      setOtpStatus(reason, "err");
+    };
 
     phoneInput.addEventListener("input", () => {
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
       if (phoneInput.value !== state.otpPhone) {
         state.otpVerified = false;
-        state.confirmationResult = null;
-        otpInput.value = "";
-        otpBox.style.display = "none";
+        state.otpToken = "";
         setOtpStatus("नंबर बदला है — OTP वेरीफ़ाई करें", "err");
       }
     });
 
-    sendOtpBtn.addEventListener("click", async () => {
+    sendOtpBtn.addEventListener("click", () => {
       const phone = phoneInput.value.trim();
       if (!/^[6-9]\d{9}$/.test(phone)) {
         setOtpStatus("कृपया सही 10 अंकों का मोबाइल नंबर डालें", "err");
@@ -1394,68 +1391,28 @@
         return;
       }
 
-      sendOtpBtn.disabled = true;
-      setOtpStatus("OTP भेजा जा रहा है...", "");
+      const fullPhone = `91${phone}`;
+      configuration.identifier = fullPhone;
+      state.otpPhone = phone;
+      state.otpVerified = false;
+      state.otpToken = "";
+      setOtpStatus("OTP विंडो खुल रही है...", "");
 
-      try {
-        const verifier = ensureRecaptcha();
-        const fullPhone = `+91${phone}`;
-        const confirmation = await signInWithPhoneNumber(auth, fullPhone, verifier);
-
-        state.confirmationResult = confirmation;
-        state.otpPhone = phone;
-        state.otpVerified = false;
-        otpInput.value = "";
-        otpBox.style.display = "block";
-        otpHint.textContent = `${fullPhone} पर भेजा गया 6-अंकों का OTP डालें:`;
-        setOtpStatus("OTP भेजा गया — Verify दबाएँ", "");
-      } catch (err) {
-        console.error("OTP Error:", err);
-        state.confirmationResult = null;
-        if (window.recaptchaVerifier) {
-          try { window.recaptchaVerifier.clear(); } catch (_) {}
-          window.recaptchaVerifier = null;
-        }
-        setOtpStatus(err?.message ? `OTP एरर: ${err.code || "भेजा नहीं जा सका"}` : "OTP भेजने में दिक्कत आई", "err");
-      } finally {
-        sendOtpBtn.disabled = false;
-      }
-    });
-
-    verifyOtpBtn.addEventListener("click", async () => {
-      const code = otpInput.value.trim();
-      if (!state.confirmationResult) {
-        setOtpStatus("पहले Send OTP पर क्लिक करें", "err");
-        return;
-      }
-      if (!/^\d{6}$/.test(code)) {
-        setOtpStatus("कृपया 6 अंकों का सही OTP डालें", "err");
-        return;
-      }
-
-      verifyOtpBtn.disabled = true;
-      setOtpStatus("OTP वेरीफ़ाई हो रहा है...", "");
-
-      try {
-        await state.confirmationResult.confirm(code);
-        state.otpVerified = true;
-        otpBox.style.display = "none";
-        setOtpStatus("✓ नंबर वेरीफ़ाई हो गया", "ok");
-      } catch (err) {
-        console.error("Verify Error:", err);
-        state.otpVerified = false;
-        setOtpStatus("गलत या एक्सपायर OTP — दोबारा डालें", "err");
-      } finally {
-        verifyOtpBtn.disabled = false;
+      if (typeof window.sendOtp === "function") {
+        window.sendOtp(fullPhone);
+      } else if (typeof window.initSendOTP === "function") {
+        window.initSendOTP({ ...configuration, identifier: fullPhone });
+      } else {
+        setOtpStatus("MSG91 विजेट लोड हो रहा है, 2 सेकंड बाद दोबारा दबाएँ", "err");
       }
     });
 
     function resetOtpState() {
-      state.confirmationResult = null;
       state.otpPhone = "";
       state.otpVerified = false;
-      otpInput.value = "";
-      otpBox.style.display = "none";
+      state.otpToken = "";
+      configuration.identifier = "";
+      sendOtpBtn.disabled = false;
       setOtpStatus("OTP वेरीफ़ाई करना ज़रूरी है", "");
     }
 
@@ -1532,6 +1489,7 @@
         time: new Date().toLocaleString("en-IN"),
         status: "Pending",
         orderType: state.orderType,
+        otpVerified: true,
         ...orderData
       };
       list.unshift(order);
@@ -1568,7 +1526,7 @@
       saveOrderLocal(data);
       const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
       const text = encodeURIComponent(
-        `Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone} (Firebase OTP Verified)\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`
+        `Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone} (MSG91 OTP Verified)\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`
       );
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
       state.cart = {};
