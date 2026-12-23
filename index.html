@@ -632,40 +632,6 @@
       border-color: var(--red);
     }
 
-    .otp-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 6px;
-      flex-wrap: wrap;
-    }
-
-    .send-otp-btn {
-      border: 1.2px solid var(--red);
-      background: #fff1f2;
-      color: var(--red);
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 5px 11px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .send-otp-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .otp-status {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .otp-status.ok { color: var(--green); }
-    .otp-status.err { color: var(--red); }
-
     .place-btn {
       width: 100%;
       background: var(--red);
@@ -968,10 +934,6 @@
       <div class="field">
         <label for="custPhone">फ़ोन नंबर (Phone)*</label>
         <input id="custPhone" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
-        <div class="otp-row">
-          <button type="button" class="send-otp-btn" id="sendOtpBtn">Verify OTP</button>
-          <span class="otp-status" id="otpStatus">OTP वेरीफ़ाई करना ज़रूरी है</span>
-        </div>
       </div>
       <div class="field">
         <label for="custAddress">पता (Address)*</label>
@@ -1021,54 +983,6 @@
 
     <div id="adminOrdersList"></div>
   </div>
-
-  <!-- MSG91 OTP Widget Configuration & Dynamic Loader -->
-  <script type="text/javascript">
-    var configuration = {
-      widgetId: "366c736c4368303838303936",
-      tokenAuth: "601337TExncrFFCVb6b292d02P1",
-      identifier: "",
-      exposeMethods: true,
-      success: (data) => {
-        console.log("MSG91 OTP success response", data);
-        if (typeof window.onMsg91OtpSuccess === "function") {
-          window.onMsg91OtpSuccess(data);
-        }
-      },
-      failure: (error) => {
-        console.log("MSG91 OTP failure reason", error);
-        if (typeof window.onMsg91OtpFailure === "function") {
-          window.onMsg91OtpFailure(error);
-        }
-      }
-    };
-  </script>
-  <script type="text/javascript">
-    (function loadOtpScript(urls) {
-      let i = 0;
-      function attempt() {
-        const s = document.createElement("script");
-        s.src = urls[i];
-        s.async = true;
-        s.onload = () => {
-          if (typeof window.initSendOTP === "function") {
-            window.initSendOTP(configuration);
-          }
-        };
-        s.onerror = () => {
-          i++;
-          if (i < urls.length) {
-            attempt();
-          }
-        };
-        document.head.appendChild(s);
-      }
-      attempt();
-    })([
-      "https://verify.msg91.com/otp-provider.js",
-      "https://verify.phone91.com/otp-provider.js"
-    ]);
-  </script>
 
   <script>
     const WHATSAPP_NUMBER = "918527483373";
@@ -1147,10 +1061,19 @@
       { id: 49, name: "Chilli Chaap", category: "CHAAP", type: "VEG", half: 70, full: 120, img: "https://i.ibb.co/zWgtz30K/images-29.jpg" },
       { id: 50, name: "Malai Chaap", category: "CHAAP", type: "VEG", half: 80, full: 120, img: "https://i.ibb.co/Z9Whzg0/malai-soya-chaap.jpg" },
       { id: 51, name: "Aachari Chaap", category: "CHAAP", type: "VEG", half: 80, full: 120, img: "https://i.ibb.co/XN4FTpH/images-30.jpg" },
-      { id: 52, name: "Tandoori Chaap", category: "CHAAP", type: "VEG", half: 100, full: 120, img: "https://i.ibb.co/XZb8GdpB/images-31.jpg" }
+      { id: 52, name: "Tandoori Chaap", category: "CHAAP", type: "VEG", half: 100, full: 120, img: "https://i.ibb.co/XZb8GdpB/images-31.jpg" },
+
+      // 12. ROLL
+      { id: 53, name: "Chowmein Roll", category: "ROLL", type: "VEG", half: 30, full: 50, img: "https://i.ibb.co/S7QyDRnr/vegetable-chow-mein-square.jpg" },
+      { id: 54, name: "Veg Roll", category: "ROLL", type: "VEG", half: 40, full: 70, img: "https://i.ibb.co/S7QyDRnr/vegetable-chow-mein-square.jpg" },
+      { id: 55, name: "Kurkure Chowmein Roll", category: "ROLL", type: "VEG", half: 50, full: 100, img: "https://i.ibb.co/vxPMqP4p/Paneer-Kurkure-Momos-scaled.jpg" },
+      { id: 56, name: "Kurkure Veg Roll", category: "ROLL", type: "VEG", half: 60, full: 120, img: "https://i.ibb.co/vxPMqP4p/Paneer-Kurkure-Momos-scaled.jpg" },
+
+      // 13. FRENCH FRY
+      { id: 57, name: "French Fry", category: "FRENCH FRY", type: "VEG", half: 50, full: 100, img: "https://i.ibb.co/99pCbBHL/images-8.jpg" }
     ];
 
-    const CATEGORIES = ["ALL", "CHOWMEIN", "FRIED RICE", "CHILLI", "MANCHURIAN", "MOMOS", "FRIED MOMOS", "KURKURE MOMOS", "MALAI MOMOS", "AACHARI MOMOS", "TANDOORI MOMOS", "CHAAP"];
+    const CATEGORIES = ["ALL", "CHOWMEIN", "FRIED RICE", "CHILLI", "MANCHURIAN", "MOMOS", "FRIED MOMOS", "KURKURE MOMOS", "MALAI MOMOS", "AACHARI MOMOS", "TANDOORI MOMOS", "CHAAP", "ROLL", "FRENCH FRY"];
 
     const state = {
       diet: "ALL",
@@ -1158,10 +1081,7 @@
       search: "",
       selectedSize: {},
       cart: {},
-      orderType: "Free Home Delivery",
-      otpPhone: "",
-      otpVerified: false,
-      otpToken: ""
+      orderType: "Free Home Delivery"
     };
 
     MENU_ITEMS.forEach(item => { state.selectedSize[item.id] = "full"; });
@@ -1347,74 +1267,10 @@
       }).join("");
     }
 
-    /* MSG91 OTP Widget Integration */
     const phoneInput = document.getElementById("custPhone");
-    const sendOtpBtn = document.getElementById("sendOtpBtn");
-    const otpStatus = document.getElementById("otpStatus");
-
-    function setOtpStatus(msg, type) {
-      otpStatus.textContent = msg;
-      otpStatus.className = "otp-status" + (type ? " " + type : "");
-    }
-
-    window.onMsg91OtpSuccess = function(data) {
-      const phone = phoneInput.value.trim();
-      state.otpVerified = true;
-      state.otpPhone = phone;
-      state.otpToken = typeof data === "string" ? data : (data?.message || data?.token || "verified");
-      sendOtpBtn.disabled = false;
-      setOtpStatus("✓ नंबर वेरीफ़ाई हो गया", "ok");
-    };
-
-    window.onMsg91OtpFailure = function(error) {
-      state.otpVerified = false;
-      state.otpToken = "";
-      sendOtpBtn.disabled = false;
-      const reason = error?.message || "OTP वेरीफ़िकेशन असफल रहा";
-      setOtpStatus(reason, "err");
-    };
-
     phoneInput.addEventListener("input", () => {
       phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
-      if (phoneInput.value !== state.otpPhone) {
-        state.otpVerified = false;
-        state.otpToken = "";
-        setOtpStatus("नंबर बदला है — OTP वेरीफ़ाई करें", "err");
-      }
     });
-
-    sendOtpBtn.addEventListener("click", () => {
-      const phone = phoneInput.value.trim();
-      if (!/^[6-9]\d{9}$/.test(phone)) {
-        setOtpStatus("कृपया सही 10 अंकों का मोबाइल नंबर डालें", "err");
-        phoneInput.focus();
-        return;
-      }
-
-      const fullPhone = `91${phone}`;
-      configuration.identifier = fullPhone;
-      state.otpPhone = phone;
-      state.otpVerified = false;
-      state.otpToken = "";
-      setOtpStatus("OTP विंडो खुल रही है...", "");
-
-      if (typeof window.sendOtp === "function") {
-        window.sendOtp(fullPhone);
-      } else if (typeof window.initSendOTP === "function") {
-        window.initSendOTP({ ...configuration, identifier: fullPhone });
-      } else {
-        setOtpStatus("MSG91 विजेट लोड हो रहा है, 2 सेकंड बाद दोबारा दबाएँ", "err");
-      }
-    });
-
-    function resetOtpState() {
-      state.otpPhone = "";
-      state.otpVerified = false;
-      state.otpToken = "";
-      configuration.identifier = "";
-      sendOtpBtn.disabled = false;
-      setOtpStatus("OTP वेरीफ़ाई करना ज़रूरी है", "");
-    }
 
     document.getElementById("cartBar").addEventListener("click", () => {
       renderCartModal();
@@ -1474,11 +1330,6 @@
         alert("कृपया नाम, सही 10 अंकों का फ़ोन नंबर और पता भरें।");
         return null;
       }
-      if (!state.otpVerified || state.otpPhone !== phone) {
-        alert("ऑर्डर कन्फ़र्म करने से पहले फ़ोन नंबर पर OTP वेरीफ़ाई करें।");
-        return null;
-      }
-
       return { name, phone, address, req, total, items };
     }
 
@@ -1489,7 +1340,6 @@
         time: new Date().toLocaleString("en-IN"),
         status: "Pending",
         orderType: state.orderType,
-        otpVerified: true,
         ...orderData
       };
       list.unshift(order);
@@ -1515,7 +1365,6 @@
       saveOrderLocal(data);
       const t = state.orderType;
       state.cart = {};
-      resetOtpState();
       renderMenu();
       showThankYou(t);
     });
@@ -1526,11 +1375,10 @@
       saveOrderLocal(data);
       const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
       const text = encodeURIComponent(
-        `Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone} (MSG91 OTP Verified)\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`
+        `Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone}\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`
       );
       window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, "_blank", "noopener");
       state.cart = {};
-      resetOtpState();
       renderMenu();
       showThankYou(state.orderType);
     });
