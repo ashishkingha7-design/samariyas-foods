@@ -349,8 +349,11 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
-      transition: transform 0.35s ease;
+      filter: saturate(1.16) contrast(1.05) brightness(1.025);
+      image-rendering: auto;
+      transition: transform 0.35s ease, filter 0.35s ease;
     }
 
     .cat-tag {
