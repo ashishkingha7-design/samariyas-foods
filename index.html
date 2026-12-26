@@ -1183,11 +1183,12 @@
         renderCategories();
         renderMenu();
         await loadCustomerOrders();
-        db.from("orders").on?.("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
-          loadCustomerOrders().then(() => {
-            if (document.getElementById("myOrdersModal").style.display === "flex") renderMyOrders();
-          }).catch(console.error);
-        });
+        db.channel("customer-orders")
+          .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: "customer_id=eq." + currentUser.id }, () => {
+            loadCustomerOrders().then(() => {
+              if (document.getElementById("myOrdersModal").style.display === "flex") renderMyOrders();
+            }).catch(console.error);
+          }).subscribe();
       } catch (err) {
         alert("ऑनलाइन सेवा शुरू नहीं हो सकी: " + err.message);
       }
