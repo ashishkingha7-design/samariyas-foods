@@ -952,9 +952,8 @@
   <div id="thankYouModal">
     <div class="thank-card">
       <div class="brand">Samariya's Foods</div>
-      <h3>Thank You!</h3>
-      <p id="thankMsg">आपका ऑर्डर मिल गया है।</p>
-      <button type="button" class="thank-ok" id="thankOkBtn">OK</button>
+      <h3>Thank You ❤️</h3>
+      <p id="thankMsg">आपके ऑर्डर के लिए दिल से धन्यवाद! ❤️</p>
     </div>
   </div>
 
@@ -1440,15 +1439,11 @@
 
     function showThankYou(orderType) {
       document.getElementById("orderModal").style.display = "none";
-      document.getElementById("thankMsg").textContent = `आपका ऑर्डर (${orderType}) मिल गया है।`;
+      document.getElementById("thankMsg").textContent = `आपका ${orderType} ऑर्डर मिल गया है। ❤️ धन्यवाद!`;
       const modal = document.getElementById("thankYouModal");
       modal.style.display = "flex";
-      setTimeout(() => { modal.style.display = "none"; }, 1200);
+      setTimeout(() => { modal.style.display = "none"; }, 1000);
     }
-
-    document.getElementById("thankOkBtn").addEventListener("click", () => {
-      document.getElementById("thankYouModal").style.display = "none";
-    });
 
     document.getElementById("placeOrderBtn").addEventListener("click", async () => {
       const data = validateOrder();
