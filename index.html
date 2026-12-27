@@ -1520,6 +1520,7 @@
       if (!orders.length) { list.innerHTML = '<div class="order-card">अभी कोई ऑर्डर नहीं है।</div>'; return; }
       list.innerHTML = orders.map(o => `
         <div class="order-card">
+          <label style="display:flex;gap:7px;align-items:center;margin-bottom:8px"><input type="checkbox" class="order-select-box" value="${escapeHtml(o.id)}"> Select order</label>
           <div style="font-weight:800">${escapeHtml(o.id)} • ${escapeHtml(o.time)}</div>
           <span class="status-pill">${escapeHtml(o.status)}</span>
           <div><strong>ग्राहक:</strong> ${escapeHtml(o.name)} (<a href="tel:${escapeHtml(o.phone)}">${escapeHtml(o.phone)}</a>)</div>
