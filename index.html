@@ -885,6 +885,7 @@
       </div>
 
       <div id="catRow" class="cat-row"></div>
+      <div style="display:flex;gap:8px;margin-top:9px"><select id="sortSelect" aria-label="Sort by price"><option value="recommended">Recommended</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select><select id="priceFilter" aria-label="Maximum price"><option value="all">All Prices</option><option value="100">Up to ₹100</option><option value="150">Up to ₹150</option><option value="200">Up to ₹200</option></select></div>
     </header>
 
     <main class="container">
@@ -1090,7 +1091,7 @@
       search: "",
       selectedSize: {},
       cart: {},
-      orderType: "Free Home Delivery"
+      orderType: "Free Home Delivery", sort: "recommended", maxPrice: "all"
     };
 
     MENU_ITEMS.forEach(item => { state.selectedSize[item.id] = "full"; });
@@ -1217,6 +1218,8 @@
       });
     });
 
+    document.getElementById("sortSelect").addEventListener("change",e=>{state.sort=e.target.value;renderMenu();});
+    document.getElementById("priceFilter").addEventListener("change",e=>{state.maxPrice=e.target.value;renderMenu();});
     document.getElementById("searchInput").addEventListener("input", e => {
       state.search = e.target.value.trim().toLowerCase();
       renderMenu();
@@ -1259,8 +1262,11 @@
         if (state.diet !== "ALL" && item.type !== state.diet) return false;
         if (state.category !== "ALL" && item.category !== state.category) return false;
         if (state.search && !item.name.toLowerCase().includes(state.search) && !item.category.toLowerCase().includes(state.search)) return false;
+        if(state.maxPrice!=="all" && Math.min(item.half,item.full)>Number(state.maxPrice)) return false;
         return true;
       });
+      if(state.sort==="low") filtered.sort((a,b)=>Math.min(a.half,a.full)-Math.min(b.half,b.full));
+      if(state.sort==="high") filtered.sort((a,b)=>Math.max(b.half,b.full)-Math.max(a.half,a.full));
 
       list.innerHTML = filtered.map(item => {
         const size = state.selectedSize[item.id] || "full";
