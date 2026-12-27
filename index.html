@@ -1121,6 +1121,31 @@
       };
     }
 
+    let cartDraftTimer = null;
+    async function loadCartDraft() {
+      if (!currentUser || isAdmin) return;
+      const result = await db.from('order_drafts').select('draft').eq('customer_id', currentUser.id).maybeSingle();
+      if (result.error) { console.warn('Cart draft load:', result.error.message); return; }
+      const d = result.data && result.data.draft;
+      if (d && typeof d === 'object') {
+        if (d.cart && typeof d.cart === 'object') state.cart = d.cart;
+        if (d.selectedSize && typeof d.selectedSize === 'object') Object.keys(state.selectedSize).forEach(id => { if (['half','full'].includes(d.selectedSize[id])) state.selectedSize[id] = d.selectedSize[id]; });
+        if (['Free Home Delivery','Takeaway'].includes(d.orderType)) state.orderType = d.orderType;
+      }
+    }
+    function saveCartDraft() {
+      if (!currentUser || isAdmin) return;
+      clearTimeout(cartDraftTimer);
+      cartDraftTimer = setTimeout(async () => {
+        const result = await db.from('order_drafts').upsert({ customer_id: currentUser.id, draft: { cart: state.cart, selectedSize: state.selectedSize, orderType: state.orderType }, updated_at: new Date().toISOString() }, { onConflict: 'customer_id' });
+        if (result.error) console.warn('Cart draft save:', result.error.message);
+      }, 650);
+    }
+    async function clearCartDraft() {
+      if (!currentUser || isAdmin) return;
+      const result = await db.from('order_drafts').delete().eq('customer_id', currentUser.id);
+      if (result.error) console.warn('Cart draft clear:', result.error.message);
+    }
     async function ensureSession() {
       let { data: { session }, error } = await db.auth.getSession();
       if (error) throw error;
@@ -1181,6 +1206,7 @@
 
       try {
         await ensureSession();
+        await loadCartDraft();
         renderCategories();
         renderMenu();
         await loadCustomerOrders();
@@ -1228,6 +1254,7 @@
 
     window.selectSize = function(id, size) {
       state.selectedSize[id] = size;
+      saveCartDraft();
       renderMenu();
     };
 
@@ -1238,6 +1265,7 @@
       const next = (state.cart[key] || 0) + delta;
       if (next <= 0) delete state.cart[key];
       else state.cart[key] = next;
+      saveCartDraft();
       renderMenu();
       if (document.getElementById("orderModal").style.display === "flex") renderCartModal();
     };
@@ -1460,7 +1488,7 @@
       try {
         await saveOrderOnline(data);
         const t = state.orderType;
-        state.cart = {}; renderMenu(); showThankYou(t);
+        state.cart = {}; await clearCartDraft(); renderMenu(); showThankYou(t);
       } catch (e) { alert("ऑर्डर सेव नहीं हुआ: " + e.message); }
       finally { btn.disabled = false; btn.textContent = "Place Order"; }
     });
@@ -1473,7 +1501,7 @@
         const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
         const message = encodeURIComponent(`Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone}\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`);
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener");
-        state.cart = {}; renderMenu(); showThankYou(state.orderType);
+        state.cart = {}; await clearCartDraft(); renderMenu(); showThankYou(state.orderType);
       } catch (e) { alert("ऑर्डर सेव नहीं हुआ: " + e.message); }
     });
 
