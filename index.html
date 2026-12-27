@@ -984,6 +984,7 @@
       <div class="val" style="color:var(--green);" id="statRevenue">₹0</div>
     </div>
 
+    <div style="display:flex;gap:8px;align-items:center;background:#fff;padding:10px;border-radius:12px;margin-bottom:12px;flex-wrap:wrap"><label><input type="checkbox" id="selectAllOrders"> सभी चुनें</label><select id="bulkStatusSelect"><option value="">Bulk status चुनें</option><option value="Accepted">Accept selected</option><option value="Cancelled">Cancel selected</option><option value="Delivered">Mark delivered</option></select><button type="button" id="applyBulkStatusBtn">Apply</button></div>
     <div id="adminOrdersList"></div>
   </div>
 
@@ -1524,6 +1525,9 @@
     };
 
     document.getElementById("refreshAdminBtn").addEventListener("click", renderAdmin);
+    document.getElementById("selectAllOrders").addEventListener("change",e=>document.querySelectorAll(".order-select-box").forEach(b=>b.checked=e.target.checked));
+    document.getElementById("applyBulkStatusBtn").addEventListener("click",async()=>{const status=document.getElementById("bulkStatusSelect").value;const ids=[...document.querySelectorAll(".order-select-box:checked")].map(b=>b.value);if(!isAdmin){alert("Admin login required");return;}if(!status||!ids.length){alert("Status चुनें और orders select करें");return;}if(!confirm(ids.length+" orders update करें?"))return;const btn=document.getElementById("applyBulkStatusBtn");btn.disabled=true;try{for(const id of ids){const {error}=await db.rpc("admin_set_order_status",{p_order_id:id,p_status:status});if(error)throw error;}await renderAdmin();alert("Bulk update complete");}catch(err){alert("Bulk update error: "+err.message);await renderAdmin();}finally{btn.disabled=false;}});
+
   </script>
 </body>
 </html>
