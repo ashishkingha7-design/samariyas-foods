@@ -944,7 +944,6 @@
         <textarea id="custAddress" rows="2" placeholder="T Block, Kamal Band, Mangolpuri..."></textarea>
       </div>
 
-      <button type="button" class="place-btn" id="placeOrderBtn">Place Order</button>
       <button type="button" class="wa-btn" id="whatsappBtn">WhatsApp पर ऑर्डर भेजें</button>
     </div>
   </div>
@@ -1479,19 +1478,6 @@
       modal.style.display = "flex";
       setTimeout(() => { modal.style.display = "none"; }, 1000);
     }
-
-    document.getElementById("placeOrderBtn").addEventListener("click", async () => {
-      const data = validateOrder();
-      if (!data) return;
-      const btn = document.getElementById("placeOrderBtn");
-      btn.disabled = true; btn.textContent = "ऑर्डर भेजा जा रहा है…";
-      try {
-        await saveOrderOnline(data);
-        const t = state.orderType;
-        state.cart = {}; await clearCartDraft(); renderMenu(); showThankYou(t);
-      } catch (e) { alert("ऑर्डर सेव नहीं हुआ: " + e.message); }
-      finally { btn.disabled = false; btn.textContent = "Place Order"; }
-    });
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
       const data = validateOrder();
