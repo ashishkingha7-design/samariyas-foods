@@ -1487,6 +1487,8 @@
           </div>
         `).join("");
       }
+      if (state.coupon) state.discount = Math.min(Math.round(total * Number(state.coupon.discount_percent) / 100), Math.max(0, total - 1));
+      else state.discount = 0;
       const finalTotal = Math.max(0, total - state.discount);
       document.getElementById("modalTotal").textContent = `Subtotal: ₹${total} • Payable: ₹${finalTotal}`;
       document.getElementById("discountLine").textContent = state.discount ? `Coupon ${state.coupon.coupon_code}: -₹${state.discount}` : "";
