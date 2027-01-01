@@ -694,6 +694,9 @@
       font-size: 0.84rem;
       font-weight: 800;
     }
+    .live-track { margin-top:10px; padding:10px; border:1px solid #bbf7d0; border-radius:12px; background:#f0fdf4; }
+    .live-track iframe { width:100%; height:190px; border:0; border-radius:9px; margin-top:8px; }
+    .track-link { display:inline-block; margin-top:8px; color:#166534; font-weight:800; }
 
     /* 1-Second Animated Thank You Popup */
     #thankYouModal {
@@ -1419,18 +1422,34 @@
       document.getElementById("myOrdersModal").style.display = "none";
     });
 
+    async function getTrackingForOrder(orderId) {
+      const { data, error } = await db.from("delivery_tracking").select("latitude,longitude,updated_at,is_sharing").eq("order_id", orderId).maybeSingle();
+      if (error) { console.warn("Tracking read:", error.message); return null; }
+      return data;
+    }
+    function trackingMarkup(t, status, orderType) {
+      if (orderType !== "Free Home Delivery" || !["Accepted","Preparing","Out for Delivery"].includes(status)) return "";
+      if (!t || !t.is_sharing || !Number.isFinite(Number(t.latitude)) || !Number.isFinite(Number(t.longitude))) return '<div class="live-track">📍 डिलीवरी पार्टनर की लाइव लोकेशन अभी उपलब्ध नहीं है। जैसे ही वह लोकेशन शेयर करेगा, यहाँ दिखेगी।</div>';
+      const lat = Number(t.latitude), lng = Number(t.longitude);
+      const updated = t.updated_at ? new Date(t.updated_at).toLocaleTimeString("hi-IN") : "अभी";
+      const map = "https://www.openstreetmap.org/export/embed.html?bbox=" + (lng-0.008) + "%2C" + (lat-0.005) + "%2C" + (lng+0.008) + "%2C" + (lat+0.005) + "&layer=mapnik&marker=" + lat + "%2C" + lng;
+      const external = "https://www.google.com/maps?q=" + lat + "," + lng;
+      return '<div class="live-track"><strong>🛵 डिलीवरी पार्टनर की लाइव लोकेशन</strong><div style="font-size:.78rem;color:#166534">आखिरी अपडेट: ' + escapeHtml(updated) + '</div><iframe loading="lazy" title="Delivery live location map" src="' + map + '"></iframe><a class="track-link" target="_blank" rel="noopener" href="' + external + '">Google Maps में खोलें ↗</a></div>';
+    }
     async function renderMyOrders() {
       const wrap = document.getElementById("myOrdersList");
       wrap.innerHTML = '<p>ऑर्डर लोड हो रहे हैं…</p>';
       try {
         const orders = await loadCustomerOrders();
         if (!orders.length) { wrap.innerHTML = '<p style="color:#666">अभी आपका कोई ऑर्डर नहीं है।</p>'; return; }
-        wrap.innerHTML = orders.map(o => `
+        const trackedOrders = await Promise.all(orders.map(async o => ({...o, tracking: o.orderType === "Free Home Delivery" ? await getTrackingForOrder(o.id) : null})));
+        wrap.innerHTML = trackedOrders.map(o => `
           <div class="my-order-box">
             <div class="my-order-top"><span>${escapeHtml(o.id.slice(0,8))} • ₹${o.total}</span>
             <span class="status-pill">${escapeHtml(o.status)}</span></div>
             <div style="font-size:.78rem;color:#666;margin-top:2px;">${escapeHtml(o.time)} • ${escapeHtml(o.orderType)}</div>
             <div style="font-size:.8rem;margin-top:6px;">${o.items.map(i => `• ${escapeHtml(i.name)} (${escapeHtml(i.size)}) × ${i.qty} = ₹${i.price*i.qty}`).join("<br>")}</div>
+            ${trackingMarkup(o.tracking, o.status, o.orderType)}
             ${o.status === "Delivered" && !o.customer_confirmed ? `<button type="button" class="place-btn" onclick="confirmDelivery('${o.id}')">हाँ, मेरा ऑर्डर मिल गया</button>` : ""}
             ${o.status === "Delivered" && o.customer_confirmed ? '<p>आपने ऑर्डर मिलने की पुष्टि कर दी है।</p>' : ""}
             ${o.status === "Delivered" && !o.rating ? `<div style="margin-top:8px"><label>रेटिंग (1–5)</label><select id="rating-${o.id}"><option value="">चुनें</option><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select><button type="button" onclick="rateOrder('${o.id}')">रेटिंग भेजें</button></div>` : ""}
@@ -1596,6 +1615,7 @@
           <div style="font-weight:900">Total: ₹${o.total}</div>
           <div>ग्राहक पुष्टि: ${o.customer_confirmed ? "हाँ" : "नहीं"}</div>
           <div>रेटिंग: ${o.rating ? "★".repeat(o.rating) : "अभी नहीं"} ${o.feedback ? escapeHtml(o.feedback) : ""}</div>
+          ${o.orderType === "Free Home Delivery" && ["Accepted","Preparing","Out for Delivery"].includes(o.status) ? `<div class="live-track"><strong>📍 Live GPS Sharing</strong><div id="gps-status-${o.id}" style="font-size:.78rem;margin:5px 0">लोकेशन शेयरिंग बंद है।</div><button type="button" style="background:#15803d;color:#fff;padding:8px 10px;border:0;border-radius:8px;font-weight:800" onclick="startDeliverySharing('${o.id}')">▶ लोकेशन शेयर शुरू करें</button><button type="button" style="background:#555;color:#fff;padding:8px 10px;border:0;border-radius:8px;font-weight:800;margin-left:5px" onclick="stopDeliverySharing('${o.id}')">■ बंद करें</button></div>` : ""}
           <div class="admin-btn-row">
             <button type="button" style="background:var(--green);color:#fff" onclick="setOrderStatus('${o.id}','Accepted')">Accept</button>
             <button type="button" style="background:var(--red);color:#fff" onclick="setOrderStatus('${o.id}','Cancelled')">Cancel</button>
@@ -1605,6 +1625,34 @@
         </div>`).join("");
     }
 
+    const deliveryWatchers = new Map();
+    window.startDeliverySharing = function(orderId) {
+      if (!isAdmin) { alert("केवल Admin लोकेशन शेयरिंग शुरू कर सकता है।"); return; }
+      if (!navigator.geolocation) { alert("इस ब्राउज़र में GPS लोकेशन उपलब्ध नहीं है।"); return; }
+      if (deliveryWatchers.has(orderId)) { alert("इस ऑर्डर की लोकेशन पहले से शेयर हो रही है।"); return; }
+      const statusEl = document.getElementById("gps-status-" + orderId);
+      if (statusEl) statusEl.textContent = "फोन की GPS अनुमति का इंतज़ार…";
+      const watchId = navigator.geolocation.watchPosition(async position => {
+        const order = ordersCache.find(o => o.id === orderId);
+        const payload = { order_id: orderId, customer_id: order?.customer_id, latitude: position.coords.latitude, longitude: position.coords.longitude, accuracy_m: Math.round(position.coords.accuracy || 0), is_sharing: true, updated_at: new Date().toISOString() };
+        const { error } = await db.from("delivery_tracking").upsert(payload, { onConflict: "order_id" });
+        if (error) { if (statusEl) statusEl.textContent = "लोकेशन सेव नहीं हुई: " + error.message; return; }
+        if (statusEl) statusEl.textContent = "🟢 लाइव शेयरिंग चालू • GPS accuracy लगभग " + payload.accuracy_m + " मीटर";
+      }, error => {
+        if (statusEl) statusEl.textContent = "GPS error: " + error.message;
+        alert("लोकेशन नहीं मिली। फोन में Location चालू करें और ब्राउज़र को अनुमति दें। " + error.message);
+        navigator.geolocation.clearWatch(watchId); deliveryWatchers.delete(orderId);
+      }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 20000 });
+      deliveryWatchers.set(orderId, watchId);
+    };
+    window.stopDeliverySharing = async function(orderId) {
+      const watchId = deliveryWatchers.get(orderId);
+      if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
+      deliveryWatchers.delete(orderId);
+      const { error } = await db.from("delivery_tracking").update({ is_sharing: false, updated_at: new Date().toISOString() }).eq("order_id", orderId);
+      const statusEl = document.getElementById("gps-status-" + orderId);
+      if (statusEl) statusEl.textContent = error ? "शेयरिंग बंद की, लेकिन सर्वर अपडेट नहीं हुआ: " + error.message : "लोकेशन शेयरिंग बंद है।";
+    };
     window.setOrderStatus = async function(id, status) {
       const { error } = await db.rpc("admin_set_order_status", { p_order_id: id, p_status: status });
       if (error) { alert(error.message); return; }
