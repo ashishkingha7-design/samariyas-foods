@@ -47,8 +47,14 @@ grant select on public.loyalty_points, public.loyalty_ledger to authenticated;
 
 insert into public.coupons (code, discount_percent, min_order, max_discount, active)
 values ('SAMARIYA10', 10, 199, 50, true),
-       ('WELCOME20', 20, 149, 40, true)
-on conflict (code) do nothing;
+       ('WELCOME20', 20, 149, 40, true),
+       ('SAFSPP01', 10, 0, null, true)
+on conflict (code) do update set
+  discount_percent = excluded.discount_percent,
+  discount_fixed = excluded.discount_fixed,
+  min_order = excluded.min_order,
+  max_discount = excluded.max_discount,
+  active = excluded.active;
 
 create or replace function public.award_samariya_loyalty_points()
 returns trigger
