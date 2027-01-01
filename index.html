@@ -1221,27 +1221,42 @@
         document.getElementById("customerView").style.display = "none";
         document.getElementById("adminView").style.display = "block";
         document.getElementById("adminOrdersList").innerHTML =
-          '<div class="order-card"><p>Admin लॉगिन करें।</p><form id="adminLoginForm"><input id="adminEmail" type="email" placeholder="Admin email" required style="width:100%;padding:12px;margin:6px 0"><input id="adminPassword" type="password" placeholder="Password" required style="width:100%;padding:12px;margin:6px 0"><button class="place-btn" type="submit">Login</button></form><p id="adminLoginError" style="color:#c00"></p></div>';
+          '<div class="order-card"><p>Admin लॉगिन करें।</p><p style="font-size:.86rem;color:#666;margin:8px 0">पासवर्ड की जरूरत नहीं है। आपके Admin ईमेल पर सुरक्षित लॉगिन लिंक भेजा जाएगा।</p><form id="adminLoginForm"><input id="adminEmail" type="email" value="ashishkingha7@gmail.com" readonly required style="width:100%;padding:12px;margin:6px 0;background:#f5f5f5"><button class="place-btn" type="submit">ईमेल पर Login Link भेजें</button></form><p id="adminLoginError" style="color:#c00;margin-top:8px"></p></div>';
         document.getElementById("adminLoginForm").addEventListener("submit", async e => {
           e.preventDefault();
           const errorBox = document.getElementById("adminLoginError");
-          errorBox.textContent = "लॉगिन हो रहा है…";
-          const { error } = await db.auth.signInWithPassword({
-            email: document.getElementById("adminEmail").value.trim(),
-            password: document.getElementById("adminPassword").value
-          });
-          if (error) { errorBox.textContent = "लॉगिन नहीं हुआ: " + error.message; return; }
-          await ensureSession();
-          if (!isAdmin) {
-            await db.auth.signOut();
-            errorBox.textContent = "यह Admin अकाउंट अधिकृत नहीं है।";
-            return;
+          const button = document.querySelector("#adminLoginForm button");
+          button.disabled = true;
+          button.textContent = "लिंक भेजा जा रहा है…";
+          errorBox.style.color = "#555";
+          errorBox.textContent = "कृपया प्रतीक्षा करें…";
+          try {
+            const { error } = await db.auth.signInWithOtp({
+              email: document.getElementById("adminEmail").value.trim(),
+              options: {
+                emailRedirectTo: "https://samariyas-foods-ej8s.vercel.app/?admin=1",
+                shouldCreateUser: false
+              }
+            });
+            if (error) throw error;
+            errorBox.style.color = "#15803d";
+            errorBox.textContent = "लॉगिन लिंक आपके Admin ईमेल पर भेज दिया गया है। ईमेल खोलकर उसी लिंक पर टैप करें।";
+            button.textContent = "लिंक भेज दिया गया";
+          } catch (error) {
+            errorBox.style.color = "#c00";
+            errorBox.textContent = "लिंक नहीं भेजा गया: " + (error.message || "कृपया Supabase Email Auth सेटिंग जाँचें।");
+            button.disabled = false;
+            button.textContent = "ईमेल पर Login Link भेजें";
           }
-          renderAdmin();
         });
         const { data: { session } } = await db.auth.getSession();
-        if (session && session.user.id === ADMIN_UUID) {
-          currentUser = session.user; isAdmin = true; await renderAdmin();
+        if (session) {
+          if (session.user.id === ADMIN_UUID) {
+            currentUser = session.user; isAdmin = true; await renderAdmin();
+          } else {
+            await db.auth.signOut();
+            document.getElementById("adminLoginError").textContent = "यह अकाउंट Admin के लिए अधिकृत नहीं है।";
+          }
         }
         return;
       }
