@@ -1412,14 +1412,21 @@
     });
 
     /* Customer My Orders Modal */
+    let trackingRefreshTimer = null;
     document.getElementById("openMyOrdersBtn").addEventListener("click", () => {
       renderMyOrders();
       loadLoyaltyBalance();
       document.getElementById("myOrdersModal").style.display = "flex";
+      if (trackingRefreshTimer) clearInterval(trackingRefreshTimer);
+      trackingRefreshTimer = setInterval(() => {
+        if (document.getElementById("myOrdersModal").style.display === "flex") renderMyOrders();
+      }, 8000);
     });
 
     document.getElementById("closeMyOrdersModal").addEventListener("click", () => {
       document.getElementById("myOrdersModal").style.display = "none";
+      if (trackingRefreshTimer) clearInterval(trackingRefreshTimer);
+      trackingRefreshTimer = null;
     });
 
     async function getTrackingForOrder(orderId) {
