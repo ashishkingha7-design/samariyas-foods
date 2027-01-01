@@ -644,6 +644,14 @@
       border-color: var(--red);
     }
 
+    .offer-panel { background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:11px; margin:10px 0; font-size:.84rem; }
+    .offer-panel p { color:#7c2d12; margin-top:5px; }
+    .coupon-entry { display:flex; gap:7px; margin-top:8px; }
+    .coupon-entry input { min-width:0; flex:1; padding:9px; border:1px solid #e5c7a5; border-radius:9px; text-transform:uppercase; }
+    .coupon-entry button { border:0; border-radius:9px; background:#9a3412; color:white; padding:0 13px; font-weight:800; }
+    .discount-line { text-align:right; color:#15803d; font-size:.88rem; font-weight:800; }
+    .loyalty-banner { background:#fff7ed; border:1px solid #fed7aa; padding:10px 12px; border-radius:12px; margin-bottom:10px; font-weight:800; color:#9a3412; }
+
     .place-btn {
       width: 100%;
       background: var(--red);
@@ -914,6 +922,7 @@
         <h2>My Orders — Status</h2>
         <button type="button" class="close-btn" id="closeMyOrdersModal">&times;</button>
       </div>
+      <div id="loyaltyBalance" class="loyalty-banner">⭐ Loyalty Points: लोड हो रहे हैं…</div>
       <div id="myOrdersList"></div>
     </div>
   </div>
@@ -928,6 +937,16 @@
 
       <div id="cartItemsWrap"></div>
       <div class="total-line" id="modalTotal">Total: ₹0</div>
+      <section class="offer-panel">
+        <strong>🎟️ Coupons & Offers</strong>
+        <p id="couponOffers">Offers लोड हो रहे हैं…</p>
+        <div class="coupon-entry">
+          <input id="couponCodeInput" type="text" maxlength="30" placeholder="Coupon code डालें" />
+          <button type="button" id="applyCouponBtn">Apply</button>
+        </div>
+        <p id="couponMessage" aria-live="polite"></p>
+      </section>
+      <div id="discountLine" class="discount-line"></div>
 
       <div style="font-size:0.86rem;font-weight:800;margin-bottom:6px;">Order Type चुनें</div>
       <div class="order-type-grid">
@@ -1100,7 +1119,8 @@
       search: "",
       selectedSize: {},
       cart: {},
-      orderType: "Free Home Delivery", sort: "high", maxPrice: "all"
+      orderType: "Free Home Delivery", sort: "high", maxPrice: "all",
+      coupon: null, discount: 0
     };
 
     MENU_ITEMS.forEach(item => { state.selectedSize[item.id] = "full"; });
@@ -1218,6 +1238,7 @@
         renderCategories();
         renderMenu();
         await loadCustomerOrders();
+        await loadCouponOffers();
         db.channel("customer-orders")
           .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: "customer_id=eq." + currentUser.id }, () => {
             loadCustomerOrders().then(() => {
@@ -1351,9 +1372,40 @@
       }
     }
 
+    async function loadLoyaltyBalance() {
+      if (!currentUser) return;
+      const el = document.getElementById("loyaltyBalance");
+      const { data, error } = await db.from("loyalty_points").select("points").eq("customer_id", currentUser.id).maybeSingle();
+      if (error) { el.textContent = "⭐ Loyalty Points अभी उपलब्ध नहीं हैं"; return; }
+      el.textContent = `⭐ आपके Loyalty Points: ${data?.points || 0} • हर ₹100 के डिलीवर ऑर्डर पर 1 पॉइंट`;
+    }
+
+    async function loadCouponOffers() {
+      const el = document.getElementById("couponOffers");
+      const { data, error } = await db.from("coupons").select("code,discount_percent,min_order,max_discount").order("code");
+      if (error) { el.textContent = "ऑफर देखने में समस्या हुई।"; return; }
+      el.textContent = data?.length ? data.map(c => `${c.code}: ${c.discount_percent}% off (min ₹${c.min_order}, max ₹${c.max_discount ?? "—"})`).join(" • ") : "अभी कोई ऑफर उपलब्ध नहीं है।";
+    }
+
+    document.getElementById("applyCouponBtn").addEventListener("click", async () => {
+      const code = document.getElementById("couponCodeInput").value.trim().toUpperCase();
+      const msg = document.getElementById("couponMessage");
+      const subtotal = getCartSummary().total;
+      if (!code) { msg.textContent = "Coupon code लिखें।"; return; }
+      const { data, error } = await db.from("coupons").select("code,discount_percent,discount_fixed,min_order,max_discount").eq("code", code).maybeSingle();
+      if (error || !data) { state.coupon = null; state.discount = 0; msg.textContent = "यह coupon उपलब्ध नहीं है या expire हो चुका है।"; renderCartModal(); return; }
+      if (subtotal < Number(data.min_order || 0)) { msg.textContent = `इस coupon के लिए कम से कम ₹${data.min_order} का subtotal चाहिए।`; return; }
+      let discount = data.discount_percent ? subtotal * Number(data.discount_percent) / 100 : Number(data.discount_fixed || 0);
+      if (data.max_discount != null) discount = Math.min(discount, Number(data.max_discount));
+      state.coupon = data; state.discount = Math.min(Math.round(discount), subtotal - 1);
+      msg.textContent = `Coupon लागू हुआ! ₹${state.discount} की छूट मिली।`;
+      renderCartModal();
+    });
+
     /* Customer My Orders Modal */
     document.getElementById("openMyOrdersBtn").addEventListener("click", () => {
       renderMyOrders();
+      loadLoyaltyBalance();
       document.getElementById("myOrdersModal").style.display = "flex";
     });
 
@@ -1429,7 +1481,9 @@
           </div>
         `).join("");
       }
-      document.getElementById("modalTotal").textContent = `Total: ₹${total}`;
+      const finalTotal = Math.max(0, total - state.discount);
+      document.getElementById("modalTotal").textContent = `Subtotal: ₹${total} • Payable: ₹${finalTotal}`;
+      document.getElementById("discountLine").textContent = state.discount ? `Coupon ${state.coupon.code}: -₹${state.discount}` : "";
     }
 
     document.querySelectorAll(".type-btn").forEach(btn => {
@@ -1454,11 +1508,12 @@
 
       if (qty === 0) { alert("कृपया पहले कोई आइटम जोड़ें।"); return null; }
       if (total < minAmt) { alert(`${state.orderType} के लिए कम से कम ₹${minAmt} का ऑर्डर ज़रूरी है।`); return null; }
+      if (state.discount >= total) { state.coupon = null; state.discount = 0; }
       if (!name || !/^[6-9]\d{9}$/.test(phone) || !address) {
         alert("कृपया नाम, सही 10 अंकों का फ़ोन नंबर और पता भरें।");
         return null;
       }
-      return { name, phone, address, req, total, items };
+      return { name, phone, address, req, total: Math.max(0, total - state.discount), subtotal: total, discount: state.discount, name, phone, address, req, items };
     }
 
     async function saveOrderOnline(orderData) {
@@ -1471,6 +1526,8 @@
         order_type: state.orderType,
         items: orderData.items,
         total: orderData.total,
+        coupon_code: state.coupon ? state.coupon.code : null,
+        discount_amount: state.discount,
         status: "Pending"
       };
       const { data, error } = await db.from("orders").insert(payload).select().single();
@@ -1496,7 +1553,7 @@
         const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
         const message = encodeURIComponent(`Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone}\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`);
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener");
-        state.cart = {}; await clearCartDraft(); renderMenu(); showThankYou(state.orderType);
+        state.cart = {}; state.coupon = null; state.discount = 0; document.getElementById("couponCodeInput").value = ""; await clearCartDraft(); renderMenu(); showThankYou(state.orderType);
       } catch (e) { alert("ऑर्डर सेव नहीं हुआ: " + e.message); }
     });
 
@@ -1523,6 +1580,7 @@
           <div><strong>ऑर्डर टाइप:</strong> ${escapeHtml(o.orderType)}</div>
           ${o.req ? '<div class="req-box">' + escapeHtml(o.req) + '</div>' : ""}
           <div class="items-box">${o.items.map(i => `<div>• ${escapeHtml(i.name)} (${escapeHtml(i.size)}) × ${i.qty} = ₹${i.price*i.qty}</div>`).join("")}</div>
+          ${o.discount_amount ? `<div>Coupon ${escapeHtml(o.coupon_code || "")}: -₹${Number(o.discount_amount)}</div>` : ""}
           <div style="font-weight:900">Total: ₹${o.total}</div>
           <div>ग्राहक पुष्टि: ${o.customer_confirmed ? "हाँ" : "नहीं"}</div>
           <div>रेटिंग: ${o.rating ? "★".repeat(o.rating) : "अभी नहीं"} ${o.feedback ? escapeHtml(o.feedback) : ""}</div>
