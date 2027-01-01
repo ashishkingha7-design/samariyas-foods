@@ -1216,6 +1216,19 @@
     async function startApp() {
       const params = new URLSearchParams(window.location.search);
       const wantsAdmin = params.has("admin") || window.location.hash === "#admin";
+      // Supabase returns magic-link sessions to the configured Site URL.
+      // Detect the allow-listed admin UUID even when the redirect has no ?admin= query.
+      const { data: { session: existingSession }, error: sessionError } = await db.auth.getSession();
+      if (sessionError) console.warn("Auth session check:", sessionError.message);
+      if (existingSession && existingSession.user.id === ADMIN_UUID) {
+        currentUser = existingSession.user;
+        isAdmin = true;
+        document.getElementById("splashScreen").style.display = "none";
+        document.getElementById("customerView").style.display = "none";
+        document.getElementById("adminView").style.display = "block";
+        await renderAdmin();
+        return;
+      }
       if (wantsAdmin) {
         document.getElementById("splashScreen").style.display = "none";
         document.getElementById("customerView").style.display = "none";
@@ -1234,7 +1247,8 @@
             const { error } = await db.auth.signInWithOtp({
               email: document.getElementById("adminEmail").value.trim(),
               options: {
-                emailRedirectTo: "https://samariyas-foods-ej8s.vercel.app/?admin=1",
+                // Use the Supabase project's configured Site URL. The callback above
+                // recognizes the admin UUID even if the Site URL has no ?admin= query.
                 shouldCreateUser: false
               }
             });
