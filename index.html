@@ -644,13 +644,12 @@
       border-color: var(--red);
     }
 
-    .offer-panel { background:#fff7ed; border:1px solid #fed7aa; border-radius:12px; padding:11px; margin:10px 0; font-size:.84rem; }
-    .offer-panel p { color:#7c2d12; margin-top:5px; }
-    .coupon-entry { display:flex; gap:7px; margin-top:8px; }
-    .coupon-entry input { min-width:0; flex:1; padding:9px; border:1px solid #e5c7a5; border-radius:9px; text-transform:uppercase; }
-    .coupon-entry button { border:0; border-radius:9px; background:#9a3412; color:white; padding:0 13px; font-weight:800; }
     .discount-line { text-align:right; color:#15803d; font-size:.88rem; font-weight:800; }
     .loyalty-banner { background:#fff7ed; border:1px solid #fed7aa; padding:10px 12px; border-radius:12px; margin-bottom:10px; font-weight:800; color:#9a3412; }
+    .my-coupons-entry { display:block; width:100%; margin:16px 0 90px; padding:13px; border:1px solid #fed7aa; border-radius:12px; background:#fff7ed; color:#9a3412; font-weight:800; font-size:.95rem; cursor:pointer; }
+    .reward-coupon { border:1px solid #e5e7eb; border-radius:12px; padding:12px; margin:9px 0; background:#fff; }
+    .reward-coupon strong { color:#15803d; font-size:1.1rem; }
+    .reward-coupon button { margin-top:8px; padding:8px 12px; border:0; border-radius:8px; background:var(--red); color:#fff; font-weight:800; }
 
     .place-btn {
       width: 100%;
@@ -907,6 +906,7 @@
 
     <main class="container">
       <div id="menuList" class="menu-list"></div>
+      <button type="button" class="my-coupons-entry" id="openMyCouponsBtn">🎟️ My Coupon — मेरे रिवॉर्ड कूपन</button>
     </main>
 
     <div id="cartBar" class="cart-bar">
@@ -927,6 +927,15 @@
     </div>
   </div>
 
+  <!-- My Coupon Modal -->
+  <div id="myCouponsModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head"><h2>My Coupon — मेरे रिवॉर्ड</h2><button type="button" class="close-btn" id="closeMyCouponsModal">&times;</button></div>
+      <p style="color:#666;font-size:.86rem;margin-bottom:10px">ऑर्डर डिलीवर होने और आपके कन्फर्म करने पर रिवॉर्ड कूपन मिलेगा।</p>
+      <div id="myCouponsList"><p>कूपन लोड हो रहे हैं…</p></div>
+    </div>
+  </div>
+
   <!-- Order Modal -->
   <div id="orderModal" class="modal-backdrop">
     <div class="modal-card">
@@ -937,15 +946,6 @@
 
       <div id="cartItemsWrap"></div>
       <div class="total-line" id="modalTotal">Total: ₹0</div>
-      <section class="offer-panel">
-        <strong>🎟️ Coupons & Offers</strong>
-        <p id="couponOffers">Offers लोड हो रहे हैं…</p>
-        <div class="coupon-entry">
-          <input id="couponCodeInput" type="text" maxlength="30" placeholder="Coupon code डालें" />
-          <button type="button" id="applyCouponBtn">Apply</button>
-        </div>
-        <p id="couponMessage" aria-live="polite"></p>
-      </section>
       <div id="discountLine" class="discount-line"></div>
 
       <div style="font-size:0.86rem;font-weight:800;margin-bottom:6px;">Order Type चुनें</div>
@@ -1238,7 +1238,6 @@
         renderCategories();
         renderMenu();
         await loadCustomerOrders();
-        await loadCouponOffers();
         db.channel("customer-orders")
           .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: "customer_id=eq." + currentUser.id }, () => {
             loadCustomerOrders().then(() => {
@@ -1380,26 +1379,33 @@
       el.textContent = `⭐ आपके Loyalty Points: ${data?.points || 0} • हर ₹100 के डिलीवर ऑर्डर पर 1 पॉइंट`;
     }
 
-    async function loadCouponOffers() {
-      const el = document.getElementById("couponOffers");
-      const { data, error } = await db.from("coupons").select("code,discount_percent,min_order,max_discount").order("code");
-      if (error) { el.textContent = "ऑफर देखने में समस्या हुई।"; return; }
-      el.textContent = data?.length ? data.map(c => `${c.code}: ${c.discount_percent}% off (min ₹${c.min_order}, max ₹${c.max_discount ?? "—"})`).join(" • ") : "अभी कोई ऑफर उपलब्ध नहीं है।";
+    async function loadMyCoupons() {
+      const wrap = document.getElementById("myCouponsList");
+      wrap.innerHTML = "<p>कूपन लोड हो रहे हैं…</p>";
+      const { data, error } = await db.from("customer_coupons").select("coupon_code,discount_percent,milestone_orders,status,created_at").eq("customer_id", currentUser.id).order("milestone_orders", { ascending: true });
+      if (error) { wrap.innerHTML = '<p>कूपन लोड नहीं हुए: ' + escapeHtml(error.message) + '</p>'; return; }
+      if (!data?.length) { wrap.innerHTML = '<p>अभी कोई रिवॉर्ड कूपन नहीं है। ऑर्डर डिलीवर होने के बाद My Orders में उसकी पुष्टि करें।</p>'; return; }
+      wrap.innerHTML = data.map(c => `
+        <div class="reward-coupon">
+          <strong>${c.discount_percent}% OFF</strong><div>${escapeHtml(c.coupon_code)}</div>
+          <small>${c.milestone_orders} कन्फर्म ऑर्डर पूरे करने पर मिला • ${c.status === "available" ? "उपलब्ध" : c.status === "redeemed" ? "इस्तेमाल हो चुका" : "समाप्त"}</small>
+          ${c.status === "available" ? `<button type="button" onclick="useRewardCoupon('${escapeHtml(c.coupon_code)}',${Number(c.discount_percent)})">ऑर्डर में इस्तेमाल करें</button>` : ""}
+        </div>`).join("");
     }
-
-    document.getElementById("applyCouponBtn").addEventListener("click", async () => {
-      const code = document.getElementById("couponCodeInput").value.trim().toUpperCase();
-      const msg = document.getElementById("couponMessage");
+    window.useRewardCoupon = function(code, percent) {
+      state.coupon = { coupon_code: code, discount_percent: percent };
       const subtotal = getCartSummary().total;
-      if (!code) { msg.textContent = "Coupon code लिखें।"; return; }
-      const { data, error } = await db.from("coupons").select("code,discount_percent,discount_fixed,min_order,max_discount").eq("code", code).maybeSingle();
-      if (error || !data) { state.coupon = null; state.discount = 0; msg.textContent = "यह coupon उपलब्ध नहीं है या expire हो चुका है।"; renderCartModal(); return; }
-      if (subtotal < Number(data.min_order || 0)) { msg.textContent = `इस coupon के लिए कम से कम ₹${data.min_order} का subtotal चाहिए।`; return; }
-      let discount = data.discount_percent ? subtotal * Number(data.discount_percent) / 100 : Number(data.discount_fixed || 0);
-      if (data.max_discount != null) discount = Math.min(discount, Number(data.max_discount));
-      state.coupon = data; state.discount = Math.min(Math.round(discount), subtotal - 1);
-      msg.textContent = `Coupon लागू हुआ! ₹${state.discount} की छूट मिली।`;
+      state.discount = Math.min(Math.round(subtotal * percent / 100), Math.max(0, subtotal - 1));
+      document.getElementById("myCouponsModal").style.display = "none";
       renderCartModal();
+      document.getElementById("orderModal").style.display = "flex";
+    };
+    document.getElementById("openMyCouponsBtn").addEventListener("click", async () => {
+      document.getElementById("myCouponsModal").style.display = "flex";
+      await loadMyCoupons();
+    });
+    document.getElementById("closeMyCouponsModal").addEventListener("click", () => {
+      document.getElementById("myCouponsModal").style.display = "none";
     });
 
     /* Customer My Orders Modal */
@@ -1483,7 +1489,7 @@
       }
       const finalTotal = Math.max(0, total - state.discount);
       document.getElementById("modalTotal").textContent = `Subtotal: ₹${total} • Payable: ₹${finalTotal}`;
-      document.getElementById("discountLine").textContent = state.discount ? `Coupon ${state.coupon.code}: -₹${state.discount}` : "";
+      document.getElementById("discountLine").textContent = state.discount ? `Coupon ${state.coupon.coupon_code}: -₹${state.discount}` : "";
     }
 
     document.querySelectorAll(".type-btn").forEach(btn => {
@@ -1513,7 +1519,7 @@
         alert("कृपया नाम, सही 10 अंकों का फ़ोन नंबर और पता भरें।");
         return null;
       }
-      return { name, phone, address, req, total: Math.max(0, total - state.discount), subtotal: total, discount: state.discount, name, phone, address, req, items };
+      return { name, phone, address, req, total: Math.max(0, total - state.discount), subtotal: total, discount: state.discount, items };
     }
 
     async function saveOrderOnline(orderData) {
@@ -1526,12 +1532,16 @@
         order_type: state.orderType,
         items: orderData.items,
         total: orderData.total,
-        coupon_code: state.coupon ? state.coupon.code : null,
+        coupon_code: state.coupon ? state.coupon.coupon_code : null,
         discount_amount: state.discount,
         status: "Pending"
       };
       const { data, error } = await db.from("orders").insert(payload).select().single();
       if (error) throw error;
+      if (state.coupon?.coupon_code) {
+        const redeemed = await db.from("customer_coupons").update({ status: "redeemed", redeemed_at: new Date().toISOString() }).eq("customer_id", currentUser.id).eq("coupon_code", state.coupon.coupon_code).eq("status", "available");
+        if (redeemed.error) console.warn("Coupon redemption:", redeemed.error.message);
+      }
       ordersCache.unshift(data);
       updateMyOrdersBadge();
       return data;
@@ -1553,7 +1563,7 @@
         const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
         const message = encodeURIComponent(`Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone}\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`);
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener");
-        state.cart = {}; state.coupon = null; state.discount = 0; document.getElementById("couponCodeInput").value = ""; await clearCartDraft(); renderMenu(); showThankYou(state.orderType);
+        state.cart = {}; state.coupon = null; state.discount = 0; await clearCartDraft(); renderMenu(); showThankYou(state.orderType);
       } catch (e) { alert("ऑर्डर सेव नहीं हुआ: " + e.message); }
     });
 
