@@ -1592,24 +1592,17 @@
 
     async function saveOrderOnline(orderData) {
       const payload = {
-        customer_id: currentUser.id,
-        customer_name: orderData.name,
-        phone: orderData.phone,
-        address: orderData.address,
-        cooking_request: orderData.req,
-        order_type: state.orderType,
-        items: orderData.items,
-        total: orderData.total,
-        coupon_code: state.coupon ? state.coupon.coupon_code : null,
-        discount_amount: state.discount,
-        status: "Pending"
+        p_customer_name: orderData.name,
+        p_phone: orderData.phone,
+        p_address: orderData.address,
+        p_cooking_request: orderData.req,
+        p_order_type: state.orderType,
+        p_items: orderData.items.map(i => ({ id: i.id, size: i.size, qty: i.qty })),
+        p_coupon_code: state.coupon ? state.coupon.coupon_code : null,
+        p_request_id: crypto.randomUUID()
       };
-      const { data, error } = await db.from("orders").insert(payload).select().single();
+      const { data, error } = await db.rpc("create_order_secure", payload);
       if (error) throw error;
-      if (state.coupon?.coupon_code) {
-        const redeemed = await db.from("customer_coupons").update({ status: "redeemed", redeemed_at: new Date().toISOString() }).eq("customer_id", currentUser.id).eq("coupon_code", state.coupon.coupon_code).eq("status", "available");
-        if (redeemed.error) console.warn("Coupon redemption:", redeemed.error.message);
-      }
       ordersCache.unshift(data);
       updateMyOrdersBadge();
       return data;
@@ -1624,15 +1617,21 @@
     }
 
     document.getElementById("whatsappBtn").addEventListener("click", async () => {
+      const button = document.getElementById("whatsappBtn");
+      if (button.disabled) return;
       const data = validateOrder();
       if (!data) return;
+      const originalText = button.textContent;
+      button.disabled = true;
+      button.textContent = "ऑर्डर सेव हो रहा है…";
       try {
-        await saveOrderOnline(data);
-        const lines = data.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${i.price * i.qty}`).join("\n");
-        const message = encodeURIComponent(`Samariya's Foods Order\nType: ${state.orderType}\nName: ${data.name}\nPhone: ${data.phone}\nAddress: ${data.address}\n${data.req ? `Request: ${data.req}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${data.total}`);
+        const savedOrder = await saveOrderOnline(data);
+        const lines = savedOrder.items.map(i => `• ${i.name} (${i.size}) × ${i.qty} = ₹${Number(i.price) * Number(i.qty)}`).join("\n");
+        const message = encodeURIComponent(`Samariya's Foods Order\nType: ${savedOrder.order_type}\nName: ${savedOrder.customer_name}\nPhone: ${savedOrder.phone}\nAddress: ${savedOrder.address}\n${savedOrder.cooking_request ? `Request: ${savedOrder.cooking_request}\n` : ""}\nItems:\n${lines}\n\nTotal: ₹${savedOrder.total}`);
         window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener");
-        state.cart = {}; state.coupon = null; state.discount = 0; await clearCartDraft(); renderMenu(); showThankYou(state.orderType);
+        state.cart = {}; state.coupon = null; state.discount = 0; await clearCartDraft(); renderMenu(); showThankYou(savedOrder.order_type);
       } catch (e) { alert("ऑर्डर सेव नहीं हुआ: " + e.message); }
+      finally { button.disabled = false; button.textContent = originalText; }
     });
 
     /* Secure Supabase Admin Functions */
